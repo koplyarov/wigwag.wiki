@@ -23,7 +23,7 @@
   - [[list|handlers_container#list]] (default)
   - [[how to implement your own policy|handlers_container#how-to-implement-your-own-policy]]
 - [[handlers_stack_container]]
-  - [[vector|handler_stack_container#list]] (default)
+  - [[vector|handlers_stack_container#list]] (default)
   - [[how to implement your own policy|handlers_stack_container#how-to-implement-your-own-policy]]
 - [[life_assurance]]
   - [[life_tokens|life_assurance#life_tokens]] (default)
