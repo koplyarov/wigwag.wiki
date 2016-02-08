@@ -7,7 +7,7 @@
 
 - [[exception_handling]]
   - [[rethrow|exception_handling#rethrow]] (default)
-  - [[print_to_stderr|exception_handling#print_to_stderr]] (default)
+  - [[print_to_stderr|exception_handling#print_to_stderr]]
   - [[how to implement your own policy|exception_handling#how-to-implement-your-own-policy]]
 - [[threading]]
   - [[own_recursive_mutex|threading#own_recursive_mutex]] (default)
