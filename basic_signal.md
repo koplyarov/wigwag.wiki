@@ -11,7 +11,25 @@ template <
 		typename LifeAssurancePolicy_ = life_assurance::life_tokens,
 		typename ImplStoragePolicy_ = impl_storage::shared
 	>
-class basic_signal;
+class basic_signal
+{
+public:
+	basic_signal();
+
+	template < typename... Args_ >
+	basic_signal(Args_&&... args);
+
+	basic_signal(const basic_signal&) = delete;
+	basic_signal& operator = (const basic_signal&) = delete;
+
+	auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
+
+	token connect(const handler_type& handler);
+
+	template < typename... Args_ >
+	void operator() (Args_&&... args) const;
+};
+
 ```
 
 # Table of contents
