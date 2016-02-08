@@ -7,31 +7,31 @@
 
 - [[exception_handling]]
 	- [[rethrow|exception_handling#rethrow]] (default)
-	- [[how to implement own policy|exception_handling#policy]]
+	- [[how to implement your own policy|exception_handling#how-to-implement-your-own-policy]]
 - [[threading]]
 	- [[own_recursive_mutex|threading#own_recursive_mutex]] (default)
 	- [[own_mutex|threading#own_mutex]]
 	- [[none|threading#none]]
-	- [[how to implement own policy|threading#policy]]
+	- [[how to implement your own policy|threading#how-to-implement-your-own-policy]]
 - [[state_populating]]
 	- [[populator_only|state_populating#populator_only]] (default)
 	- [[populator_and_withdrawer|state_populating#populator_and_withdrawer]]
 	- [[none|state_populating#none]]
-	- [[how to implement own policy|state_populating#policy]]
+	- [[how to implement your own policy|state_populating#how-to-implement-your-own-policy]]
 - [[handlers_container]]
 	- [[list|handler_container#list]] (default)
-	- [[how to implement own policy|handlers_container#policy]]
+	- [[how to implement your own policy|handlers_container#how-to-implement-your-own-policy]]
 - [[handlers_stack_container]]
 	- [[vector|handler_stack_container#list]] (default)
-	- [[how to implement own policy|handlers_stack_container#policy]]
+	- [[how to implement your own policy|handlers_stack_container#how-to-implement-your-own-policy]]
 - [[life_assurance]]
 	- [[life_tokens|life_assurance#life_tokens]] (default)
 	- [[none|life_assurance#none]]
-	- [[how to implement own policy|life_assurance#policy]]
+	- [[how to implement your own policy|life_assurance#how-to-implement-your-own-policy]]
 - [[impl_storage]]
 	- [[shared|impl_storage#shared]] (default)
 	- [[inplace|impl_storage#inplace]]
-	- [[how to implement own policy|impl_storage#policy]]
+	- [[how to implement your own policy|impl_storage#how-to-implement-your-own-policy]]
 
 # life control
 
