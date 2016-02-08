@@ -14,6 +14,12 @@ template <
 class basic_signal;
 ```
 
+# Table of contents
+* [Constructors](#Constructors)
+* [Methods](#Methods)
+* [Operators](#Operators)
+
+
 # Constructors
 ## default constructor
 ```c++
