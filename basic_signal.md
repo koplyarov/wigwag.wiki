@@ -1,6 +1,5 @@
 [[Back to reference|Reference]]
 
-# basic_signal
 ```c++
 template <
 		typename Signature_,
