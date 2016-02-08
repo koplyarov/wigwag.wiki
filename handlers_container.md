@@ -38,9 +38,12 @@ struct my_handlers_container
 	};
 };
 ```
-## handlers_container nested class template parameters
-### HandlerInfo_
-Some class that is used to store the handler-related data in basic_signal.
+## Nested types
+### handlers_container
+A storage for the signal handlers.
+
+**Template arguments:**
+* *HandlerInfo_* - Some class that is used to store the handler-related data in basic_signal.
 
 ## Required type aliases in handlers_container nested class
 ### handlers_id
