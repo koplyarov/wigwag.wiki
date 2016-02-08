@@ -1,3 +1,5 @@
+[[Back to reference|Reference]]
+
 ```c++
 template <
 		typename Signature_,
