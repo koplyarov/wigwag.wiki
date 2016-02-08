@@ -20,8 +20,11 @@ namespace state_populating
 # Supplied policies
 
 ## populator_only
+A signal holds a [[populator|Populators#populator]] std::function, which is invoked when connecting to a signal.  
+This is a default policy because you usually need a [[populator|Populators#populator]] in mutithreaded code and rarely need a [[withdrawer|Populators#withdrawer]]. It is also an acceptable choice for a single-threaded code because the overhead is not that large. 
 
 ## populator_and_withdrawer
+A signal holds both [[populator|Populators#populator]] and [[withdrawer|Populators#withdrawer]] std::functions, that are invoked when connecting to and disconnecting from a signal.
 
 ## none
 An empty policy. Best if you don't need state populating (e.g. in single-threaded environment) because it has no overhead.
@@ -38,6 +41,21 @@ struct my_state_populating
 	};
 };
 ```
-## Required methods
+## Required methods in handler_processor nested class
 ### populate_state
+```c++
+void populate_state(const std::function<Signature_>& handler) const;
+```
+Invoked when a handler is being connected to a signal
+
+**Arguments:**
+* _handler_ - the handler
+
 ### withdraw_state
+```c++
+void withdraw_state(const std::function<Signature_>& handler) const;
+```
+Invoked when a handler is being disconnected from a signal
+
+**Arguments:**
+* _handler_ - the handler
