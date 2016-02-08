@@ -72,6 +72,10 @@ The copy constructor is prohibited
 ```c++
 token connect(const handler_type& handler);
 ```
+Connects a handler to a signal.
+
+**Thread safety:** This is a thread-safe method as long as the [[threading|threading]] policy assures that.
+
 **Arguments:**
 * _handler_ - an std::function object to be connected to a signal
 
@@ -92,6 +96,8 @@ void operator() (Args_&&... args) const;
 ```
 Invokes the signal.  
 Please note that in general case you should lock the signal lock primitive in the code that calls this method. You can get more information [[here]].
+
+**Thread safety:** This MAY OR MAY NOT BE a thread-safe method depending on the [[threading|threading]] policy.
 
 **Arguments:**
 * _args..._ - forwarded to the connected handlers
