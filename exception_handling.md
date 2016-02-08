@@ -13,7 +13,7 @@ namespace exception_handling
 * [Supplied policies](#supplied-policies)
   * [rethrow](#rethrow) (default)
   * [print_to_stderr](#print_to_stderr)
-* [how to implement your own policy](#how-to-implement-your-own-policy)
+* [How to implement your own policy](#how-to-implement-your-own-policy)
 
 # Supplied policies
 
