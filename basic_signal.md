@@ -14,13 +14,13 @@ template <
 class basic_signal;
 ```
 
-## Constructors
-### default constructor
+# Constructors
+## default constructor
 ```c++
 basic_signal();
 ```
 Uses default constructors to initialize all policies
-### variadic arguments constuctor
+## variadic arguments constuctor
 ```c++
 template < typename... Args_ >
 basic_signal(Args_&&... args);
@@ -31,18 +31,18 @@ Forwards the arguments to the [[impl_storage|impl_storage]] policy constructor. 
 **Arguments:**
 * _args..._ - forwarded to the [[impl_storage|impl_storage]] policy constructor
 
-### copy constructor
+## copy constructor
 ```c++
 basic_signal(const basic_signal&) = delete;
 ```
 The copy constructor is prohibited
-## Methods
-### lock_primitive
+# Methods
+## lock_primitive
 ```c++
 auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 ```
 **Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's get_lock_primitive() method.
-### connect
+## connect
 ```c++
 token connect(const handler_type& handler);
 ```
@@ -50,8 +50,8 @@ token connect(const handler_type& handler);
 * _handler_ - an std::function object to be connected to a signal
 
 **Return value:** a RAII [[token|token]] object that manages the connection to a signal.
-## Operators
-### operator ()
+# Operators
+## operator ()
 ```c++
 template < typename... Args_ >
 void operator() (Args_&&... args) const;
@@ -62,7 +62,7 @@ Please note that in general case you should lock the signal lock primitive in th
 **Arguments:**
 * _args..._ - forwarded to the connected handlers
 
-### operator =
+## operator =
 ```c++
 basic_signal& operator = (const basic_signal&) = delete;
 ```
