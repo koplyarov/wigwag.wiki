@@ -17,6 +17,7 @@ You can also use it in your code for managing various listeners (e.g. logger sin
 
 # Table of contents
 * [Nested types](#nested-types)
+  * [implementation](#implementation)
 * [Static methods](#static-methods)
   * [create](#create)
 
