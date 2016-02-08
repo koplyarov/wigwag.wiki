@@ -29,6 +29,13 @@ A very basic logging exception policy. Prints the exception message to the stder
 Much safer than [rethrow](#rethrow), but cannot be integrated into you log system and is only able to obtain the message of std::exception.
 
 # How to implement your own policy
+```c++
+struct my_exception_handling
+{
+	void handle_std_exception(const std::exception& ex) const { /*...*/ }
+	void handle_unknown_exception() const { /*...*/ }
+};
+```
 ## Required methods
 ### handle_std_exception
 ```c++
