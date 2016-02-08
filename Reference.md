@@ -6,8 +6,8 @@
 # signal policies
 
 - [[exception_handling]]
-	- [[rethrow|exception_handling.rethrow]] (default)
-	- [[how to implement own policy|exception_handling.policy]]
+	- [[rethrow|exception_handling#rethrow]] (default)
+	- [[how to implement own policy|exception_handling#policy]]
 - [[threading]]
 	- [[own_recursive_mutex|threading.own_recursive_mutex]] (default)
 	- [[own_mutex|threading.own_mutex]]
