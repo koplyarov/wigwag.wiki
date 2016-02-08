@@ -20,7 +20,7 @@
   - [[none|state_populating#none]]
   - [[how to implement your own policy|state_populating#how-to-implement-your-own-policy]]
 - [[handlers_container]]
-  - [[list|handler_container#list]] (default)
+  - [[list|handlers_container#list]] (default)
   - [[how to implement your own policy|handlers_container#how-to-implement-your-own-policy]]
 - [[handlers_stack_container]]
   - [[vector|handler_stack_container#list]] (default)
