@@ -40,3 +40,4 @@
   - [[life_token::checker|life_token#checker]]
   - [[life_token::execution_guard|life_token#execution_guard]]
 - [[token]]
+- [[token_pool]]
