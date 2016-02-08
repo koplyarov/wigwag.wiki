@@ -35,7 +35,23 @@ An empty policy. Best for single-threaded signals because it has no overhead.
 [[basic_signal::lock_primitive()|basic_signal#lock_primitive]] method returns *void*.
 
 # How to implement your own policy
-## Required methods
+```c++
+struct my_threading
+{
+	class lock_primitive
+	{
+	public:
+		void get_primitive() const { /*...*/ }
+
+		void lock_connect() const { /*...*/ }
+		void unlock_connect() const { /*...*/ }
+
+		void lock_invoke() const { /*...*/ }
+		void unlock_invoke() const { /*...*/ }
+	};
+};
+```
+## Required methods in lock_primitive nested class
 ### get_primitive
 ```c++
 unspecified_type& get_primitive() const;
