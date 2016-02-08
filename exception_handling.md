@@ -25,7 +25,7 @@ You may either use the [print_to_stderr](#print_to_stderr) policy or [implement 
 The only reason this policy is the default one is that it does not produce any unwanted output.
 
 ## print_to_stderr
-Most basic logging exception policy. Prints the exception message to the stderr using fprintf.  
+A very basic logging exception policy. Prints the exception message to the stderr using fprintf.  
 Much safer than [rethrow](#rethrow), but cannot be integrated into you log system and is only able to obtain the message of std::exception.
 
 # How to implement your own policy
