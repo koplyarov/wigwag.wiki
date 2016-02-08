@@ -1,6 +1,6 @@
 [[Back to reference|Reference]]
 
-# basic_signal template
+# basic_signal
 ```c++
 template <
 		typename Signature_,
@@ -21,12 +21,17 @@ class basic_signal;
 basic_signal();
 ```
 Uses default constructors to initialize all policies
-### constuctor with arguments
+### variadic arguments constuctor
 ```c++
 template < typename... Args_ >
 basic_signal(Args_&&... args);
 ```
-Forwards the arguments to the [[impl_storage|impl_storage]] policy constructor. Both available [[impl_storage|impl_storage]] implementations use the arguments to initialize ...
+Forwards the arguments to the [[impl_storage|impl_storage]] policy constructor. Both available 
+[[impl_storage|impl_storage]] implementations use the arguments to initialize ...
+
+**Arguments:**
+* _args..._ - forwarded to the [[impl_storage|impl_storage]] policy constructor
+
 ### copy constructor
 ```c++
 basic_signal(const basic_signal&) = delete;
@@ -37,22 +42,29 @@ The copy constructor is prohibited
 ```c++
 auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 ```
-**Return value:** a reference to the lock primitive. The actual type is the same as in [[threading|threading]] policy get_lock_primitive() method.
+**Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's get_lock_primitive() method.
 ### connect
 ```c++
 token connect(const handler_type& handler);
 ```
-**Arguments:**  
-handler - **sdfsdfsf**
+**Arguments:**
+* _handler_ - an std::function object to be connected to a signal
+
 **Return value:** a RAII [[token|token]] object that manages the connection to a signal.
 ## Operators
-### operator =
-```c++
-basic_signal& operator = (const basic_signal&) = delete;
-```
-The assignment operator is prohibited
 ### operator ()
 ```c++
 template < typename... Args_ >
 void operator() (Args_&&... args) const;
 ```
+Invokes the signal.  
+Please note that in general case you should lock the signal lock primitive in the code that calls this method. You can get more information [[here]].
+
+**Arguments:**
+* _args..._ - forwarded to the connected handlers
+
+### operator =
+```c++
+basic_signal& operator = (const basic_signal&) = delete;
+```
+The assignment operator is prohibited
