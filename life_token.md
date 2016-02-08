@@ -29,8 +29,8 @@ public:
 };
 ```
 
-A class for ...  
-You can also use it in your code for ...
+A class that controls marking callbacks as "dead", and waiting for their completion if they are being invoked at the moment of life_token destruction. Used for proper disconnecting from signals in wigwag library.  
+You can also use it in your code for any callback-like entities (e.g. listeners or setTimer/setTimeout callbacks).
 
 # Table of contents
 * [Nested types](#nested-types)
@@ -53,7 +53,7 @@ public:
 	checker(const life_token& token);
 };
 ```
-Blah...
+The checker object refers to a certain [[life_token]] and allows a programmer to lock it for execution via [execution_guard](#execution_guard).
 
 ## execution_guard
 ```c++
@@ -66,7 +66,7 @@ public:
 	bool is_alive() const;
 };
 ```
-Blah...
+The execution_guard object locks a [[life_token]] object for execution time and allows to check if the [[life_token]] is still alive (that is, the callback may be accessed).
 
 
 # Constructors and destructors
@@ -86,7 +86,8 @@ Moves a life_token object.
 ```c++
 ~life_token()
 ```
-Destroys a life_token object
+Destroys a life_token object.  
+If a life_token object was locked via [execution_guard](#execution_guard), the destructor blocks until all the [execution_guards](#execution_guard) are released.
 
 ## copy constructor
 ```c++
