@@ -20,4 +20,4 @@ wigwag::token t = s.connect(&HelloWorld);
 s();
 
 ```
-There are two essential classes in wigwag: [[signal]] and [[token]]. The first, is apparently the signal itself, and the second represents a connection between a handler and a signal. The handler remains connected to a signal while the token object is alive.
+There are two essential classes in wigwag: [[signal]] and [[token]]. The first is apparently the signal itself, and the second represents a connection between a handler and a signal. The handler remains connected to a signal while the token object is alive.
