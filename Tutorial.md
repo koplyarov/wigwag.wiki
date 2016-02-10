@@ -3,4 +3,7 @@
   * [[Signal arguments|TutorialBasic#signal-arguments]]
   * [[token_pool|TutorialBasic#token_pool]]
 * [[Intermediate|TutorialIntermediate]]
+  * [[Connecting from another thread|TutorialIntermediate#connecting-from-another-thread]]
+  * [[Guarding an external state with a signal mutex|TutorialIntermediate#guarding-an-external-state-with-a-signal-mutex]]
+  * [[The external state and the populators|TutorialIntermediate#the-external-state-and-the-populators]]
 * [[Advanced|TutorialAdvanced]]
