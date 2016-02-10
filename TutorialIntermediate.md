@@ -56,8 +56,7 @@ tick
 ```
 
 # Guarding an external state with a signal mutex
-However, usually you do have a state associated with a signal.  
-In such a case, if you want to modify the state and invoke the signal atomically, you should use the [[signal::lock_primitive()|signal#lock_primitive]] getter.  
+However, usually you do have a state associated with a signal. In such a case, if you want to modify the state and invoke the signal atomically, you should use the [[signal::lock_primitive()|signal#lock_primitive]] getter.  
 In this sample code, the signal internal mutex is locked when the associated state is modified and the signal is invoked and also when the associated state is obtained.
 
 ```c++
@@ -118,6 +117,44 @@ tick 3
 ```
 
 # The external state and the populators
+The previous code snippet has an important design flaw:  
+* There is a race condition between connecting to a signal and obtaining the initial object state. You have to lock the mutex in the code that connects a handler to get rid of that race condition.
+```c++
+{
+	Timer timer;
+
+	std::unique_lock<std::recursive_mutex> l(timer.OnTick.lock_primitive());
+	std::cout << "ticks before connect: " << timer.GetTickCount() << std::end;
+	wigwag::token t = timer.OnTick.connect([] (int n) { std::cout << "tick " << n << std::endl; });
+	l.unlock();
+
+	std::this_thread::sleep(std::chrono::milliseconds(3500));
+}
+```
+
+Luckily, the wigwag library has a better solution for this problem: _the populators_.
+
+A populator is a user-defined function that is invoked when a handler is connected to a signal. The handler is passed to this function, and the function should invoke it to populate the associated state.  
+The signal mutex is locked while connecting to a signal and populating the state, so there is no more race condition there.
+
+For a single-object state, this function would just pass the state to the handler:
+```c++
+void OnStateChangedPopulator(const std::function<void(State)>& handler) const
+{
+	handler(_state);
+}
+```
+
+For a container state, this function would invoke the handler multiple times, as if all the elements were added right at the moment of connecting:
+```c++
+void OnContainerChangedPopulator(const std::function<void(ContainerOp, ElementType)>& handler) const
+{
+	for (const auto& e : _container)
+		handler(CONTAINER_OP_ITEM_ADDED, e);
+}
+```
+
+So, here's the Timer code with a populator:
 ```c++
 class Timer
 {
@@ -176,7 +213,7 @@ tick 2
 tick 3
 ```
 
-You may use a labmda function as a populator:
+If you want shorter code, you may use a labmda function as a populator:
 ```c++
 Timer()
 	: _alive(true), _thread(&Timer::ThreadFunc, this), 
@@ -184,10 +221,12 @@ Timer()
 { }
 ```
 
-Or a lambda function with auto argument if you use C++14:
+Or a lambda function with an auto argument type if you use C++14:
 ```c++
 Timer()
 	: _alive(true), _thread(&Timer::ThreadFunc, this), 
 	  OnTick([&](auto&& h) { h(_tick); })
 { }
 ```
+
+**Please note:** populators are about connecting to a signal, not invoking it, so you still have to guard the associated state when you modify it and invoke a signal!
