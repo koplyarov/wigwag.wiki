@@ -1,2 +1,6 @@
 * [[Basic|TutorialBasic]]
+  * [[Hello, World!|TutorialBasic#hello-world]]
+  * [[Signal arguments|TutorialBasic#signal-arguments]]
+  * [[token_pool|TutorialBasic#token_pool]]
+* [[Intermediate|TutorialIntermediate]]
 * [[Advanced|TutorialAdvanced]]
