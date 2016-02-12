@@ -10,7 +10,7 @@ The default specialization of signal template is thread-safe.
 You may invoke a signal and connect to it from different threads without any problems if you have no external state to guard.
 
 ```c++
-class Timer
+class StupidTimer
 {
 	std::atomic<bool>     _alive;
 	std::thread           _thread;
@@ -18,13 +18,13 @@ class Timer
 public:
 	wigwag::signal<void()> OnTick;
 
-	Timer()
+	StupidTimer()
 		: _alive(true)
 	{
-		_thread = std::thread(&Timer::ThreadFunc, this);
+		_thread = std::thread(&StupidTimer::ThreadFunc, this);
 	}
 
-	~Timer()
+	~StupidTimer()
 	{
 		_alive = false;
 		_thread.join();
@@ -44,7 +44,7 @@ private:
 // ...
 
 {
-	Timer timer;
+	StupidTimer timer;
 	wigwag::token t = timer.OnTick.connect([] { std::cout << "tick" << std::endl; });
 	std::this_thread::sleep(std::chrono::milliseconds(3500));
 }
@@ -62,7 +62,7 @@ However, usually you do have a state associated with a signal. In such a case, i
 In this sample code, the signal internal mutex is locked when the associated state is modified and the signal is invoked and also when the associated state is obtained.
 
 ```c++
-class Timer
+class StupidTimer
 {
 	std::atomic<bool>     _alive;
 	int                   _tickCount;
@@ -71,13 +71,13 @@ class Timer
 public:
 	wigwag::signal<void(int)> OnTick;
 
-	Timer()
+	StupidTimer()
 		: _alive(true)
 	{
-		_thread = std::thread(&Timer::ThreadFunc, this);
+		_thread = std::thread(&StupidTimer::ThreadFunc, this);
 	}
 
-	~Timer()
+	~StupidTimer()
 	{
 		_alive = false;
 		_thread.join();
@@ -105,7 +105,7 @@ private:
 // ...
 
 {
-	Timer timer;
+	StupidTimer timer;
 	std::cout << "ticks before connect: " << timer.GetTickCount() << std::end;
 	wigwag::token t = timer.OnTick.connect([] (int n) { std::cout << "tick " << n << std::endl; });
 	std::this_thread::sleep(std::chrono::milliseconds(3500));
@@ -125,7 +125,7 @@ The previous code snippet has an important design flaw:
 * There is a race condition between connecting to a signal and obtaining the initial object state. You have to lock the mutex in the code that connects a handler to get rid of that race condition.
 ```c++
 {
-	Timer timer;
+	StupidTimer timer;
 
 	std::unique_lock<std::recursive_mutex> l(timer.OnTick.lock_primitive());
 	std::cout << "ticks before connect: " << timer.GetTickCount() << std::end;
@@ -158,9 +158,9 @@ void OnContainerChangedPopulator(const std::function<void(ContainerOp, ElementTy
 }
 ```
 
-So, here's the Timer code with a populator:
+So, here's the StupidTimer code with a populator:
 ```c++
-class Timer
+class StupidTimer
 {
 	std::atomic<bool>     _alive;
 	int                   _tickCount;
@@ -169,14 +169,14 @@ class Timer
 public:
 	wigwag::signal<void(int)> OnTick;
 
-	Timer()
+	StupidTimer()
 		: _alive(true), 
-		  OnTick(std::bind(&Timer::OnTickPopulator, this, std::placeholders::_1))
+		  OnTick(std::bind(&StupidTimer::OnTickPopulator, this, std::placeholders::_1))
 	{
-		_thread = std::thread(&Timer::ThreadFunc, this);
+		_thread = std::thread(&StupidTimer::ThreadFunc, this);
 	}
 
-	~Timer()
+	~StupidTimer()
 	{
 		_alive = false;
 		_thread.join();
@@ -205,7 +205,7 @@ private:
 // ...
 
 {
-	Timer timer;
+	StupidTimer timer;
 	wigwag::token t = timer.OnTick.connect([] (int n) { std::cout << "tick " << n << std::endl; });
 	std::this_thread::sleep(std::chrono::milliseconds(3500));
 }
@@ -221,20 +221,20 @@ tick 3
 
 If you want shorter code, you may use a labmda function as a populator:
 ```c++
-Timer()
+StupidTimer()
 	: _alive(true), OnTick([&](const std::function<void(int)>& h) { h(_tick); })
 {
-	_thread = std::thread(&Timer::ThreadFunc, this);
+	_thread = std::thread(&StupidTimer::ThreadFunc, this);
 }
 
 ```
 
 Or a lambda function with an auto argument type if you use C++14:
 ```c++
-Timer()
+StupidTimer()
 	: _alive(true), OnTick([&](auto&& h) { h(_tick); })
 {
-	_thread = std::thread(&Timer::ThreadFunc, this);
+	_thread = std::thread(&StupidTimer::ThreadFunc, this);
 }
 ```
 
