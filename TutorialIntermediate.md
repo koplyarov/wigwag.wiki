@@ -19,8 +19,10 @@ public:
 	wigwag::signal<void()> OnTick;
 
 	Timer()
-		: _alive(true), _thread(&Timer::ThreadFunc, this)
-	{ }
+		: _alive(true)
+	{
+		_thread = std::thread(&Timer::ThreadFunc, this);
+	}
 
 	~Timer()
 	{
@@ -70,8 +72,10 @@ public:
 	wigwag::signal<void(int)> OnTick;
 
 	Timer()
-		: _alive(true), _thread(&Timer::ThreadFunc, this)
-	{ }
+		: _alive(true)
+	{
+		_thread = std::thread(&Timer::ThreadFunc, this);
+	}
 
 	~Timer()
 	{
@@ -150,7 +154,7 @@ For a container state, this function would invoke the handler multiple times, as
 void OnContainerChangedPopulator(const std::function<void(ContainerOp, ElementType)>& handler) const
 {
 	for (const auto& e : _container)
-		handler(CONTAINER_OP_ITEM_ADDED, e);
+		handler(ContainerOp_ItemAdded, e);
 }
 ```
 
@@ -166,9 +170,11 @@ public:
 	wigwag::signal<void(int)> OnTick;
 
 	Timer()
-		: _alive(true), _thread(&Timer::ThreadFunc, this), 
+		: _alive(true), 
 		  OnTick(std::bind(&Timer::OnTickPopulator, this, std::placeholders::_1))
-	{ }
+	{
+		_thread = std::thread(&Timer::ThreadFunc, this);
+	}
 
 	~Timer()
 	{
@@ -216,17 +222,22 @@ tick 3
 If you want shorter code, you may use a labmda function as a populator:
 ```c++
 Timer()
-	: _alive(true), _thread(&Timer::ThreadFunc, this), 
+	: _alive(true),
 	  OnTick([&](const std::function<void(int)>& h) { h(_tick); })
-{ }
+{
+	_thread = std::thread(&Timer::ThreadFunc, this);
+}
+
 ```
 
 Or a lambda function with an auto argument type if you use C++14:
 ```c++
 Timer()
-	: _alive(true), _thread(&Timer::ThreadFunc, this), 
+	: _alive(true),
 	  OnTick([&](auto&& h) { h(_tick); })
-{ }
+{
+	_thread = std::thread(&Timer::ThreadFunc, this);
+}
 ```
 
-**Please note:** populators are about connecting to a signal, not invoking it, so you still have to guard the associated state when you modify it and invoke a signal!
+**Please note:** populators are about connecting to a signal, not invoking it, so you still have to lock the mutex when you modify the associated state and invoke a signal!
