@@ -222,8 +222,7 @@ tick 3
 If you want shorter code, you may use a labmda function as a populator:
 ```c++
 Timer()
-	: _alive(true),
-	  OnTick([&](const std::function<void(int)>& h) { h(_tick); })
+	: _alive(true), OnTick([&](const std::function<void(int)>& h) { h(_tick); })
 {
 	_thread = std::thread(&Timer::ThreadFunc, this);
 }
@@ -233,8 +232,7 @@ Timer()
 Or a lambda function with an auto argument type if you use C++14:
 ```c++
 Timer()
-	: _alive(true),
-	  OnTick([&](auto&& h) { h(_tick); })
+	: _alive(true), OnTick([&](auto&& h) { h(_tick); })
 {
 	_thread = std::thread(&Timer::ThreadFunc, this);
 }
