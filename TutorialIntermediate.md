@@ -16,8 +16,6 @@ class StupidTimer
 	std::thread           _thread;
 
 public:
-	wigwag::signal<void()> OnTick;
-
 	StupidTimer()
 		: _alive(true)
 	{
@@ -29,6 +27,8 @@ public:
 		_alive = false;
 		_thread.join();
 	}
+
+	wigwag::signal<void()> OnTick;
 
 private:
 	void ThreadFunc()
@@ -69,8 +69,6 @@ class StupidTimer
 	std::thread           _thread;
 
 public:
-	wigwag::signal<void(int)> OnTick;
-
 	StupidTimer()
 		: _alive(true)
 	{
@@ -82,6 +80,8 @@ public:
 		_alive = false;
 		_thread.join();
 	}
+
+	wigwag::signal<void(int)> OnTick;
 
 	int GetTickCount() const
 	{
@@ -167,8 +167,6 @@ class StupidTimer
 	std::thread           _thread;
 
 public:
-	wigwag::signal<void(int)> OnTick;
-
 	StupidTimer()
 		: _alive(true), 
 		  OnTick(std::bind(&StupidTimer::OnTickPopulator, this, std::placeholders::_1))
@@ -181,6 +179,8 @@ public:
 		_alive = false;
 		_thread.join();
 	}
+
+	wigwag::signal<void(int)> OnTick;
 
 private:
 	// This function is invoked when a handler is being connected to a signal
