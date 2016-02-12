@@ -9,3 +9,5 @@
   * [[Guarding an external state with a signal mutex|TutorialIntermediate#guarding-an-external-state-with-a-signal-mutex]]
   * [[The external state and the populators|TutorialIntermediate#the-external-state-and-the-populators]]
 * [[Advanced|TutorialAdvanced]]
+  * [[Signal policies|TutorialAdvanced#signal-policies]]
+  * [[Passing resource ownership and the withdrawers|TutorialAdvanced#passing-resource-ownership-and-the-withdrawers]]
