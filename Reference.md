@@ -20,9 +20,6 @@
   - [[populator_and_withdrawer|state_populating#populator_and_withdrawer]]
   - [[none|state_populating#none]]
   - [[how to implement your own policy|state_populating#how-to-implement-your-own-policy]]
-- [[handlers_container]]
-  - [[list|handlers_container#list]] (default)
-  - [[how to implement your own policy|handlers_container#how-to-implement-your-own-policy]]
 - [[handlers_stack_container]]
   - [[vector|handlers_stack_container#list]] (default)
   - [[how to implement your own policy|handlers_stack_container#how-to-implement-your-own-policy]]
