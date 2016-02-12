@@ -22,17 +22,17 @@ namespace threading
 ## own_recursive_mutex
 A signal holds an std::recursive_mutex object. This is the default policy because you are not forced to lock the mutex in the calling code if you don't need to protect an external state.
 
-[[basic_signal::lock_primitive()|basic_signal#lock_primitive]] method returns *std::recursive_mutex&*.
+[[signal::lock_primitive()|signal#lock_primitive]] method returns *std::recursive_mutex&*.
 
 ## own_mutex
 A signal holds an std::mutex object. You must lock the mutex in the calling code, otherwise an exception is thrown.
 
-[[basic_signal::lock_primitive()|basic_signal#lock_primitive]] method returns *std::mutex&*.
+[[signal::lock_primitive()|signal#lock_primitive]] method returns *std::mutex&*.
 
 ## none
 An empty policy. Best for single-threaded signals because it has no overhead.
 
-[[basic_signal::lock_primitive()|basic_signal#lock_primitive]] method returns *void*.
+[[signal::lock_primitive()|signal#lock_primitive]] method returns *void*.
 
 # How to implement your own policy
 ```c++
@@ -57,7 +57,7 @@ struct my_threading
 unspecified_type& get_primitive() const;
 ```
 
-A getter for the lock primitive. This is the method that is used in [[basic_signal::lock_primitive()|basic_signal#lock_primitive]].
+A getter for the lock primitive. This is the method that is used in [[signal::lock_primitive()|signal#lock_primitive]].
 
 ### lock_connect
 ```c++
