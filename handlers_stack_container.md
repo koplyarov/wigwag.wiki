@@ -31,4 +31,4 @@ struct my_handlers_stack_container
 An STL-compliant container that hold the handlers copies while the signal is being invoked.
 
 **Template arguments:**
-* *HandlerInfo_* - Some class that is used to store the handler-related data in basic_signal.
+* *HandlerInfo_* - Some class that is used to store the handler-related data in signal.
