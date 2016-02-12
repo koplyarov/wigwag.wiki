@@ -11,16 +11,16 @@ template <
 		typename LifeAssurancePolicy_ = life_assurance::life_tokens,
 		typename ImplStoragePolicy_ = impl_storage::shared
 	>
-class basic_signal
+class signal
 {
 public:
-	basic_signal();
+	signal();
 
 	template < typename... Args_ >
-	basic_signal(Args_&&... args);
+	signal(Args_&&... args);
 
-	basic_signal(const basic_signal&) = delete;
-	basic_signal& operator = (const basic_signal&) = delete;
+	signal(const signal&) = delete;
+	signal& operator = (const signal&) = delete;
 
 	auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 
@@ -47,13 +47,13 @@ public:
 # Constructors
 ## default constructor
 ```c++
-basic_signal();
+signal();
 ```
 Uses default constructors to initialize all policies
 ## variadic arguments constructor
 ```c++
 template < typename... Args_ >
-basic_signal(Args_&&... args);
+signal(Args_&&... args);
 ```
 Forwards the arguments to the [[impl_storage|impl_storage]] policy constructor. Both available 
 [[impl_storage|impl_storage]] implementations use the arguments to initialize ...
@@ -63,7 +63,7 @@ Forwards the arguments to the [[impl_storage|impl_storage]] policy constructor. 
 
 ## copy constructor
 ```c++
-basic_signal(const basic_signal&) = delete;
+signal(const signal&) = delete;
 ```
 The copy constructor is prohibited
 
@@ -104,6 +104,6 @@ Please note that in general case you should lock the signal lock primitive in th
 
 ## operator =
 ```c++
-basic_signal& operator = (const basic_signal&) = delete;
+signal& operator = (const signal&) = delete;
 ```
 The assignment operator is prohibited
