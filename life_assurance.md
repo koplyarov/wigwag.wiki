@@ -106,7 +106,7 @@ This method should return false after a [life_assurance::release()](#release) ca
 ```c++
 life_assurance();
 ```
-A default constructor is used to create a new life_assurance object in the [[signal::connect()|basic_signal#connect]] method.
+A default constructor is used to create a new life_assurance object in the [[signal::connect()|signal#connect]] method.
 
 ### move constructor
 ```c++
