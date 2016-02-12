@@ -2,7 +2,6 @@
 
 # signals
 
-- [[basic_signal]]
 - [[signal]]
 
 # signal policies
