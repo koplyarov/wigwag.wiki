@@ -18,8 +18,7 @@ Signal class has six policies to configure:
 You may get more detailed information at the [[reference|Reference#signal-policies]] page.  
 
 ## Using a non-default policy implementation
-Often, you may find more suitable implementation for some policy. A good example is [[exception handling|exception_handling]]. The default policy rethrows all exceptions, so an error in one handler may prevent other from being invoked.  
-It's much better to catch exceptions and log them. [[print_to_stderr|exception_handling#print_to_stderr]] implementation fits you perfectly if the stderr logging is OK for you.
+Often, you may find a more suitable implementation for some policy. A good example is [[exception handling|exception_handling]]. The default policy rethrows all exceptions, so an error in one handler may prevent other from being invoked. It's much better to catch exceptions and log them. [[print_to_stderr|exception_handling#print_to_stderr]] implementation fits you perfectly if the stderr logging is OK for you.
 ```c++
 signal<void(), exception_handling::print_to_stderr> s;
 token_pool tokens;
@@ -91,3 +90,50 @@ namespace my_project
 Now you have **my_project::signal** to use in the multithreaded my_project core and **myproject::ui_signal** that is perfectly suitable for UI due to minimal overhead.
 
 # Passing resource ownership and the withdrawers
+```c++
+class Resource;
+using ResourcePtr = std::shared_ptr<Resource>;
+
+
+class ResourceRequestSession
+{
+public:
+	wigwag::signal<void(const ResourcePtr&)> OnResourceGranted;
+
+	// ...
+};
+
+
+class ResourceUser
+{
+private:
+	ResourceRequestSession _resourceRequest;
+	ResourcePtr            _resource;
+	wigwag::token          _token;
+
+public:
+	ResourceUser()
+	{
+		// Atomically connecting and obtaining the resource if it has already been granted
+		_token = _resourceRequest.OnResourceGranted.connect(
+			std::bind(&ResourceUser::ResourceHandler, this, std::placeholders::_1));
+	}
+
+	~ResourceUser()
+	{
+		// But we have a race condition here
+		_token.reset();
+		ResourceHandler(nullptr);
+	}
+
+private:
+	void ResourceHandler(const ResourcePtr& resource)
+	{
+		_resource = resource;
+		if (_resource)
+			std::cout << "Resource granted" << std::endl;
+		else
+			std::cout << "Resource withdrawed" << std::endl;
+	} 
+};
+```
