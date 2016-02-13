@@ -137,3 +137,59 @@ private:
 	} 
 };
 ```
+
+Race here
+```c++
+~ResourceUser()
+{
+	_token.reset();
+	ResourceHandler(nullptr);
+}
+```
+
+and race there
+```c++
+~ResourceUser()
+{
+	ResourceHandler(nullptr);
+	_token.reset();
+}
+```
+
+Withdrawer
+```c++
+~ResourceUser()
+{
+	_token.reset();
+}
+```
+
+```c++
+using populator_and_withdrawer = wigwag::state_populating::populator_and_withdrawer; 
+
+template < typename Signature_ >
+using resource_signal = wigwag::signal<
+		Signature_,
+		wigwag::exception_handling::default_,
+		wigwag::threading::default_,
+		populator_and_withdrawer 
+	>;
+
+class ResourceRequestSession
+{
+private:
+	ResourcePtr _resource;
+
+public:
+	ResourceRequestSession()
+		: OnResourceGranted(populator_and_withdrawer(
+			[](const std::function<void(const ResourcePtr&)>& h) { h(_resource); },
+			[](const std::function<void(const ResourcePtr&)>& h) { h(nullptr); }
+		))
+	{ }
+
+	resource_signal<void(const ResourcePtr&)> OnResourceGranted;
+
+	// ...
+};
+```
