@@ -1,5 +1,7 @@
 [[Back to reference|Reference]]
 
+# **Warning:** The documentation is outdated and has to be updated to conform the release wigwag version!
+
 ```c++
 namespace threading
 {
