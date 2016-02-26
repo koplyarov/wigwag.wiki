@@ -1,5 +1,7 @@
 [[Back to home|Home]]
 
+# **Warning:** The documentation is outdated and has to be updated to conform the release wigwag version!
+
 # signals
 
 - [[signal]]
