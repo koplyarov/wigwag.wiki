@@ -29,13 +29,13 @@ template < typename HandlerFunc_ >
 token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
 ```
 
-(1) connects a synchronous handler to a signal.  
-(2) connects an asynchronous handler to a signal.
+_(1)_ connects a synchronous handler to a signal.  
+_(2)_ connects an asynchronous handler to a signal.
 
 **Thread safety:** This is a thread-safe method as long as the [[threading|threading]] policy assures that.
 
 **Arguments:**
-* _worker_ - a task executor that should be used to invoke the handler
+* _worker_ - a [[task_executor]] that should be used to invoke the handler
 * _handler_ - an function object to be connected to a signal
 * _attributes_ - [[handler_attributes]] enum flags
 
