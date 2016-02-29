@@ -32,7 +32,7 @@ token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& 
 _(1)_ connects a synchronous handler to a signal.  
 _(2)_ connects an asynchronous handler to a signal.
 
-**Thread safety:** This is a thread-safe method as long as the [[threading|threading]] policy assures that.
+**Thread safety:** This is a thread-safe method as long as the [[threading|threading]] policy of the corresponding signal assures that.
 
 **Arguments:**
 * _worker_ - a [[task_executor]] that should be used to invoke the handler
