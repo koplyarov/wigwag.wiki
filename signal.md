@@ -104,6 +104,7 @@ Please note that in general case you should lock the signal lock primitive in th
 **Arguments:**
 * _args..._ - forwarded to the connected handlers
 
+<a name="assignment-operator"/>
 ## operator =
 ```c++
 signal& operator = (const signal&) = delete;
