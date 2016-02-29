@@ -58,7 +58,7 @@ signal(Args_&&... args);
 Forwards the arguments to ...
 
 **Arguments:**
-* _args..._ - forwarded to the [[impl_storage|impl_storage]] policy constructor
+* _args..._ - forwarded to ...
 
 ## variadic arguments constructor with signal_attributes
 ```c++
@@ -69,7 +69,7 @@ Sets the signal attributes, and forwards the remaining arguments to ...
 
 **Arguments:**
 * _attributes_ - [[signal_attributes]] enum flags
-* _args..._ - forwarded to the [[impl_storage|impl_storage]] policy constructor
+* _args..._ - forwarded to ...
 
 ## copy constructor
 ```c++
