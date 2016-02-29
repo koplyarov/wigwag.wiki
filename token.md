@@ -1,16 +1,26 @@
 [[Back to reference|Reference]]
 
-# **Warning:** The documentation is outdated and has to be updated to conform the release wigwag version!
-
 ```c++
 class token
 {
 public:
-	struct implementation;
+	struct implementation
+	{
+		virtual void release_token_impl() = 0;
+		virtual ~implementation() { }
+	};
 
 public:
+	token(token&& other);
+	~token();
+
+	token(const token&) = delete;
+	token& operator = (const token&) = delete;
+
 	template < typename Implementation_, typename... Args_ >
 	static token create(Args_&&... args);
+
+	void reset();
 };
 ```
 
@@ -20,18 +30,47 @@ You can also use it in your code for managing various listeners (e.g. logger sin
 # Table of contents
 * [Nested types](#nested-types)
   * [implementation](#implementation)
+* [Constructors and destructors](#constructors-and-destructors)
+  * [move constructor](#move-constructor)
+  * [copy constructor](#copy-constructor)
+  * [destructor](#destructor)
 * [Static methods](#static-methods)
   * [create](#create)
+* [Methods](#methods)
+  * [reset](#reset)
+* [Operators](#operators)
+  * [operator =](#assignment-operator)
 
 # Nested types
 ## implementation
 ```c++
 struct implementation
 {
+	virtual void release_token_impl() = 0;
 	virtual ~implementation() { }
 };
 ```
-A base class that implements a resource ownership via its virtual destructor.
+A base class that implements a resource ownership via release_token_impl method.
+
+# Constructors and destructors
+## move constructor
+```c++
+token(token&& other);
+```
+Just an ordinary move constructor. Nothing special.
+
+## copy constructor
+```c++
+token(const token&) = delete;
+```
+The copy constructor is prohibited.
+
+## destructor
+```c++
+~token();
+```
+Resets a token object if it hasn't been reset before.  
+Releases the associated resource (e.g. signal connection).
 
 # Static methods
 ## create
@@ -47,3 +86,20 @@ Creates a token object.
 
 **Arguments:**
 * _args..._ - forwarded to the Implementation_ class constructor
+
+# Methods
+## reset
+```c++
+void reset();
+```
+Resets a token object if it hasn't been reset before.  
+Releases the associated resource (e.g. signal connection).
+
+
+# Operators
+<a name="assignment-operator"/>
+## operator =
+```c++
+token& operator = (const token&) = delete;
+```
+The assignment operator is prohibited
