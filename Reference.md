@@ -1,20 +1,24 @@
 [[Back to home|Home]]
 
-# **Warning:** The documentation is outdated and has to be updated to conform the release wigwag version!
-
 # signals
 
+- [[handler_attributes]]
+- [[listenable]]
 - [[signal]]
+- [[signal_attributes]]
+- [[signal_connector]]
 
-# signal policies
+# policies
 
 - [[exception_handling]]
-  - [[rethrow|exception_handling#rethrow]] (default)
+  - [[none|exception_handling#none]] (default)
   - [[print_to_stderr|exception_handling#print_to_stderr]]
   - [[how to implement your own policy|exception_handling#how-to-implement-your-own-policy]]
 - [[threading]]
   - [[own_recursive_mutex|threading#own_recursive_mutex]] (default)
   - [[own_mutex|threading#own_mutex]]
+  - [[shared_recursive_mutex|threading#shared_recursive_mutex]]
+  - [[shared_mutex|threading#shared_mutex]]
   - [[none|threading#none]]
   - [[how to implement your own policy|threading#how-to-implement-your-own-policy]]
 - [[state_populating]]
@@ -22,17 +26,16 @@
   - [[populator_and_withdrawer|state_populating#populator_and_withdrawer]]
   - [[none|state_populating#none]]
   - [[how to implement your own policy|state_populating#how-to-implement-your-own-policy]]
-- [[handlers_stack_container]]
-  - [[vector|handlers_stack_container#list]] (default)
-  - [[how to implement your own policy|handlers_stack_container#how-to-implement-your-own-policy]]
 - [[life_assurance]]
-  - [[life_tokens|life_assurance#life_tokens]] (default)
+  - [[intrusive_life_tokens|life_assurance#intrusive_life_tokens]] (default)
   - [[none|life_assurance#none]]
+  - [[single_threaded|life_assurance#single_threaded]]
   - [[how to implement your own policy|life_assurance#how-to-implement-your-own-policy]]
-- [[impl_storage]]
-  - [[shared|impl_storage#shared]] (default)
-  - [[inplace|impl_storage#inplace]]
-  - [[how to implement your own policy|impl_storage#how-to-implement-your-own-policy]]
+
+# task executors
+- [[task_executor]]
+- [[thread_task_executor]]
+- [[threadless_task_executor]]
 
 # life control
 
