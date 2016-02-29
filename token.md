@@ -50,7 +50,7 @@ struct implementation
 	virtual ~implementation() { }
 };
 ```
-A base class that implements a resource ownership via release_token_impl method.
+A base class that manages a resource ownership via release_token_impl method.
 
 # Constructors and destructors
 ## move constructor
