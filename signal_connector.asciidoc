@@ -1,0 +1,42 @@
+[[Back to reference|Reference]]
+
+```c++
+template < typename Signature_ >
+class signal_connector
+{
+public:
+	template < typename HandlerFunc_ >
+	token connect(const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+
+	template < typename HandlerFunc_ >
+	token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+};
+```
+
+# Table of contents
+* [Methods](#methods)
+  * [connect](#connect)
+
+# Methods
+## connect
+```c++
+(1)
+template < typename HandlerFunc_ >
+token connect(const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+
+(2)
+template < typename HandlerFunc_ >
+token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+```
+
+(1) connects a synchronous handler to a signal.  
+(2) connects an asynchronous handler to a signal.
+
+**Thread safety:** This is a thread-safe method as long as the [[threading|threading]] policy assures that.
+
+**Arguments:**
+* _worker_ - a task executor that should be used to invoke the handler
+* _handler_ - an function object to be connected to a signal
+* _attributes_ - [[handler_attributes]] enum flags
+
+**Return value:** a RAII [[token|token]] object that manages the connection to a signal.
