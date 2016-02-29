@@ -1,11 +1,12 @@
 [[Back to reference|Reference]]
 
-# **Warning:** The documentation is outdated and has to be updated to conform the release wigwag version!
-
 ```c++
 class token_pool
 {
 public:
+	token_pool();
+	~token_pool();
+
 	token_pool& operator += (token&& t);
 	void add_token(token&& t);
 	void release();
@@ -15,11 +16,27 @@ public:
 A helper class for managing multiple [[tokens|token]];
 
 # Table of contents
+* [Constructors and destructors](#constructors-and-destructors)
+  * [default constructor](#default-constructor)
+  * [destructor](#destructor)
 * [Methods](#methods)
   * [add_token](#add_token)
   * [release](#release)
 * [Operators](#operators)
   * [operator +=](#assignment-by-sum-operator)
+
+# Constructors and destructors
+## default constructor
+```c++
+token_pool();
+```
+Constructs an empty token pool.
+
+## destructor
+```c++
+~token_pool();
+```
+Releases all [[tokens|token]], thus releasing the corresponding resources.
 
 # Methods
 ## add_token
