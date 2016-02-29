@@ -1,0 +1,41 @@
+[[Back to reference|Reference]]
+
+```c++
+template < typename ExceptionHandlingPolicy_ = exception_handling::default_ >
+class basic_thread_task_executor : public task_executor
+{
+public:
+	template < typename... Args_ >
+	basic_thread_task_executor(Args_&... args);
+
+	void add_task(const std::function<void()>& task);
+};
+
+using thread_task_executor = basic_thread_task_executor<>;
+```
+
+# Table of contents
+* [Constructors](#constructors)
+  * [variadic arguments constructor](#variadic-arguments-constructor)
+* [Methods](#methods)
+  * [add_task](#add_task)
+
+# Constructors
+## variadic arguments constructor
+```c++
+template < typename... Args_ >
+basic_thread_task_executor(Args_&... args);
+```
+Forwards the arguments to the [[exception_handling]] policy constructor.
+
+# Methods
+## add_task
+```c++
+void add_task(const std::function<void()>& task);
+```
+Puts a task into a queue.
+
+**Thread safety:** This is a thread-safe method.
+
+**Arguments:**
+* _task_ - an std::function that should be executed in the task_executor
