@@ -28,6 +28,9 @@ basic_thread_task_executor(Args_&... args);
 ```
 Forwards the arguments to the [[exception_handling]] policy constructor.
 
+**Arguments:**
+* _args..._ - forwarded to the [[exception_handling]] policy constructor
+
 # Methods
 ## add_task
 ```c++
