@@ -1,7 +1,5 @@
 [[Back to reference|Reference]]
 
-# **Warning:** The documentation is outdated and has to be updated to conform the release wigwag version!
-
 ```c++
 namespace state_populating
 {
@@ -9,7 +7,6 @@ namespace state_populating
 	struct populator_and_withdrawer;
 	struct none;
 }
-
 ```
 
 # Table of contents
@@ -35,18 +32,31 @@ An empty policy. Best if you don't need state populating (e.g. in single-threade
 ```c++
 struct my_state_populating
 {
-	template < typename Signature_ >
+	template < typename HandlerType_ >
 	struct handler_processor
 	{
-		void populate_state(const std::function<Signature_>& handler) const { /*...*/ }
-		void withdraw_state(const std::function<Signature_>& handler) const { /*...*/ }
+		void populate_state(const HandlerType_& handler) const { /*...*/ }
+
+		template < typename LockPrimitive_ >
+		void withdraw_state(LockPrimitive_& lp, const HandlerType_& handler) const { /*...*/ }
 	};
 };
 ```
+## Required nested types
+### handler_processor
+```c++
+template < typename HandlerType_ >
+struct handler_processor;
+```
+A handler_processor object is stored inside a signal.
+
+**Template arguments:**
+* *HandlerType_* - the type of a handler (std::function<Signature_> for [[signal]], ListenerType_ for [[listenable]])
+
 ## Required methods in handler_processor nested class
 ### populate_state
 ```c++
-void populate_state(const std::function<Signature_>& handler) const;
+void populate_state(const HandlerType_& handler) const;
 ```
 Invoked when a handler is being connected to a signal
 
@@ -55,9 +65,14 @@ Invoked when a handler is being connected to a signal
 
 ### withdraw_state
 ```c++
-void withdraw_state(const std::function<Signature_>& handler) const;
+template < typename LockPrimitive_ >
+void withdraw_state(LockPrimitive_& lp, const HandlerType_& handler) const;
 ```
 Invoked when a handler is being disconnected from a signal
 
+**Template arguments**
+* *LockPrimitive_* - some [BasicLockable](http://en.cppreference.com/w/cpp/concept/BasicLockable) type
+
 **Arguments:**
+* _lp_ - the lock primitive which you must keep locked while withdrawing the state
 * _handler_ - the handler
