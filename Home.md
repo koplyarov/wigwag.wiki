@@ -1,5 +1,7 @@
+# wigwag 
 Wigwag is a C++ signals library
 
-[[Tutorial|Tutorial]]
-
-[[Reference|Reference]]
+* [[Why another signals library?|Rationale]]
+* [[Tutorial|Tutorial]]
+* [[Reference|Reference]]
+* [[Performance and memory consumption compared to boost::signals2|Benchmarks]]
