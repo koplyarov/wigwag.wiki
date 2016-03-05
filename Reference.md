@@ -1,15 +1,25 @@
 [[Back to home|Home]]
 
 # signals
-
 - [[handler_attributes]]
 - [[listenable]]
 - [[signal]]
 - [[signal_attributes]]
 - [[signal_connector]]
 
-# policies
+# task executors
+- [[task_executor]]
+- [[thread_task_executor]]
+- [[threadless_task_executor]]
 
+# life control
+- [[life_token]]
+  - [[life_token::checker|life_token#checker]]
+  - [[life_token::execution_guard|life_token#execution_guard]]
+- [[token]]
+- [[token_pool]]
+
+# policies
 - [[exception_handling]]
   - [[none|exception_handling#none]] (default)
   - [[print_to_stderr|exception_handling#print_to_stderr]]
@@ -28,19 +38,6 @@
   - [[how to implement your own policy|state_populating#how-to-implement-your-own-policy]]
 - [[life_assurance]]
   - [[intrusive_life_tokens|life_assurance#intrusive_life_tokens]] (default)
-  - [[none|life_assurance#none]]
   - [[single_threaded|life_assurance#single_threaded]]
+  - [[none|life_assurance#none]]
   - [[how to implement your own policy|life_assurance#how-to-implement-your-own-policy]]
-
-# task executors
-- [[task_executor]]
-- [[thread_task_executor]]
-- [[threadless_task_executor]]
-
-# life control
-
-- [[life_token]]
-  - [[life_token::checker|life_token#checker]]
-  - [[life_token::execution_guard|life_token#execution_guard]]
-- [[token]]
-- [[token_pool]]
