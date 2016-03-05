@@ -47,7 +47,7 @@ rm master.zip
 ```
 
 # Setting the include path
-You should add the wigwag/include directory to your project include paths. This is how it looks like in CMake:
+You should add the [wigwag/include](https://github.com/koplyarov/wigwag/tree/master/include/wigwag) directory to your project include paths. This is how it looks like in CMake:
 ```
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/thirdparty/wigwag/include)
 ```
