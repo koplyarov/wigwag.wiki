@@ -1,12 +1,12 @@
 [[Back to reference|Reference]]
 
-# **Warning:** The documentation is outdated and has to be updated to conform the release wigwag version!
-
 ```c++
 namespace threading
 {
 	struct own_recursive_mutex;
 	struct own_mutex;
+	struct shared_recursive_mutex;
+	struct shared_mutex;
 	struct none;
 }
 
@@ -16,6 +16,8 @@ namespace threading
 * [Supplied policies](#supplied-policies)
   * [own_recursive_mutex](#own_recursive_mutex) (default)
   * [own_mutex](#own_mutex)
+  * [shared_recursive_mutex](#shared_recursive_mutex)
+  * [shared_mutex](#shared_mutex)
   * [none](#none)
 * [How to implement your own policy](#how-to-implement-your-own-policy)
 
@@ -27,9 +29,19 @@ A signal holds an std::recursive_mutex object. This is the default policy becaus
 [[signal::lock_primitive()|signal#lock_primitive]] method returns *std::recursive_mutex&*.
 
 ## own_mutex
-A signal holds an std::mutex object. You must lock the mutex in the calling code, otherwise an exception is thrown.
+A signal holds an std::mutex object. You must lock the mutex in the calling code.
 
 [[signal::lock_primitive()|signal#lock_primitive]] method returns *std::mutex&*.
+
+## shared_recursive_mutex
+A signal holds an std::shared_ptr<<std::recursive_mutex>> object which should be passed to the signal constructor.
+
+[[signal::lock_primitive()|signal#lock_primitive]] method returns *std::shared_ptr<<std::recursive_mutex>>*.
+
+## shared_mutex
+A signal holds an std::shared_ptr<<std::mutex>> object which should be passed to the signal constructor. You must lock the mutex in the calling code.
+
+[[signal::lock_primitive()|signal#lock_primitive]] method returns *std::shared_ptr<<std::mutex>>*.
 
 ## none
 An empty policy. Best for single-threaded signals because it has no overhead.
@@ -45,11 +57,11 @@ struct my_threading
 	public:
 		void get_primitive() const { /*...*/ }
 
-		void lock_connect() const { /*...*/ }
-		void unlock_connect() const { /*...*/ }
+		void lock_nonrecursive() const { /*...*/ }
+		void unlock_nonrecursive() const { /*...*/ }
 
-		void lock_invoke() const { /*...*/ }
-		void unlock_invoke() const { /*...*/ }
+		void lock_recursive() const { /*...*/ }
+		void unlock_recursive() const { /*...*/ }
 	};
 };
 ```
@@ -61,30 +73,30 @@ unspecified_type& get_primitive() const;
 
 A getter for the lock primitive. This is the method that is used in [[signal::lock_primitive()|signal#lock_primitive]].
 
-### lock_connect
+### lock_nonrecursive
 ```c++
-void lock_connect() const;
+void lock_nonrecursive() const;
 ```
 
-This method is used when connecting to and disconnecting from a signal. The handlers collection is modified while holding the lock.
+This method should lock the lock primitive.
 
-### unlock_connect
+### unlock_nonrecursive
 ```c++
-void unlock_connect() const;
+void unlock_nonrecursive() const;
 ```
 
-See [lock_connect](#lock_connect).
+See [lock_nonrecursive](#lock_nonrecursive).
 
-### lock_invoke
+### lock_recursive
 ```c++
-void lock_invoke() const;
+void lock_recursive() const;
 ```
 
-This method is used when invoking a signal. The handlers collection is copied to a temporary container while holding the lock.
+This method should lock the lock primitive if it may be locked recursively. It is invoked from the [[signal::operator ()|signal#invokation-operator]] and may allow a user not to lock the primitive externally if there is no state object associated with the signal.
 
-### unlock_invoke
+### unlock_recursive
 ```c++
-void unlock_invoke() const;
+void unlock_recursive() const;
 ```
 
-See [lock_invoke](#lock_invoke).
+See [lock_recursive](#lock_recursive).
