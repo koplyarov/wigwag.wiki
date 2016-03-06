@@ -2,7 +2,7 @@
 
 # Table of contents
 * [Two common problems](#two-common-problems)
-  * [Obtaining an associated state](#obtaining-an-associated-state)
+  * [No way to obtain an associated state](#no-way-to-obtain-an-associated-state)
   * [Nonblocking disconnect method](#nonblocking-disconnect-method)
 * [Wigwag approach](#wigwag-approach)
   * [Populators](#populators)
@@ -10,12 +10,12 @@
 * [Code comparison](#code-comparison)
 
 # Two common problems
-Most signal implementations have two common problems:
-* Obtaining an associated state
+Most signal implementations have two problems:
+* No way to obtain an associated state
 * A nonblocking disconnect method
 
-## Obtaining an associated state
-There is no natural way to connect to a signal and get the object’s state without a race condition
+## No way to obtain an associated state
+There is no natural way to connect to a signal and obtain the object’s state without a race condition
 
 ### The Problem
 Let’s implement a StorageManager class that manages removable storages (USB sticks, DVD disks, etc.)
@@ -145,7 +145,7 @@ private:
 
 public:
 	StorageManager()
-		: OnStorageAdded([&](const std::function<void(const StoragePtr&)>& h) { for (s : _storages) h(s); })
+		: OnStorageAdded([&](const std::function<void(const StoragePtr&)>& h) { for (auto&& s : _storages) h(s); })
 	{ /* ... */ }
 
 	wigwag::signal<void(const StoragePtr&)> OnStorageAdded;
@@ -165,18 +165,38 @@ private:
 class MediaScanner
 {
 private:
-	wigwag::token	_token;
+	std::vector<MediaPtr>    _media;
+	wigwag::token	         _token;
 
 public:
 	MediaScanner(const StorageManagerPtr& storageManager)
-	{ _token = storageManager->OnStorageAdded.connect(bind(&MediaScanner::StorageHandler, this, _1)); }
+		: OnMediaFound([&](const std::function<void(const MediaPtr&)>& h) { for (auto&& m : _media) h(m); })
+	{ _token = storageManager->OnStorageAdded.connect([&](const StoragePtr& s) { this->StorageHandler(s); }); }
 
 	~MediaScanner()
 	{ _token.reset(); }
 
+	wigwag::signal<void(const MediaPtr&)> OnMediaFound;
+
 private:
 	void StorageHandler(const StoragePtr& storage)
 	{ /* Long process here */ }
+};
+```
+
+**MediaUiModel.hpp**
+```c++
+class MediaUiModel : public UiModel<MediaUiModelRow>
+{
+private:
+	wigwag::token    _token;
+
+public:
+	MediaUiModel(const std::shared_ptr<wigwag::task_executor>& uiThread, const MediaScanner& scanner)
+	{ _token = scanner.OnMediaFound.connect(uiThread, [&](const MediaPtr& m) { this->AddRow(MediaUiModelRow(m)); }); }
+
+	~MediaUiModel()
+	{ _token.reset(); }
 };
 ```
 
@@ -186,7 +206,7 @@ private:
 class StorageManager
 {
 private:
-	std::vector<StoragePtr>           _storages;
+	std::vector<StoragePtr>            _storages;
 	mutable std::recursive_mutex       _mutex;
 
 public:
@@ -194,6 +214,9 @@ public:
 	{ /* ... */ }
 
 	boost::signals2::signal<void(const StoragePtr&)> OnStorageAdded;
+
+	std::recursive_mutex& GetMutex() const
+	{ return _mutex; }
 
 	std::vector<StoragePtr> GetStorages() const
 	{
@@ -215,22 +238,36 @@ private:
 ```c++
 class MediaScanner
 {
+private:
+	std::vector<MediaPtr>            _media;
+	mutable std::recursive_mutex     _mutex;
+
 public:
 	static shared_ptr<MediaScanner> Create(const StorageManagerPtr& storageManager)
 	{
-		lock_guard<mutex> l(storageManager->GetMutex());
+		std::lock_guard<std::recursive_mutex> l(storageManager->GetMutex());
 
 		MediaScannerPtr result(new MediaScanner);
 
-		signal<void(const StoragePtr&)>::slot_type
-		slot(bind(&MediaScanner::StorageHandler, result.get(), _1));
+		boost::signals2::signal<void(const StoragePtr&)>::slot_type slot(std::bind(&MediaScanner::StorageHandler, result.get(), std::placeholders::_1));
 		slot.track(result);
 
 		storageManager->OnStorageAdded.connect(slot);
-		for (const auto& storage : storageManager->GetStorages())
+		for (auto&& storage : storageManager->GetStorages())
 			result->StorageHandler(storage);
 
 		return result;
+	}
+
+	boost::signals2::signal<void(const MediaPtr&)> OnMediaFound;
+
+	std::recursive_mutex& GetMutex() const
+	{ return _mutex; }
+
+	std::vector<MediaPtr> GetMedia() const
+	{
+		std::lock_guard<std::recursive_mutex> l(_mutex);
+		return _media;
 	}
 
 private:
@@ -239,5 +276,32 @@ private:
 
 	void StorageHandler(const StoragePtr& storage);
 	{ /* Long process here */ }
+};
+```
+
+**MediaUiModel.hpp**
+```c++
+class MediaUiModel : public UiModel<MediaUiModelRow>
+{
+private:
+	boost::io_service&                    _uiThread;
+	boost::signals2::scoped_connection    _connection;
+
+public:
+	MediaUiModel(boost::io_service& uiThread, const MediaScanner& scanner)
+		: _uiThread(uiThread)
+	{
+		std::lock_guard<std::recursive_mutex> l(scanner.GetMutex());
+		_connection = scanner.OnMediaFound.connect([&](const MediaPtr& m) { this->MediaFoundHandler(m); });
+		for (auto&& m : scanner.GetMedia())
+			AddRow(MediaUiModelRow(m))
+	}
+
+	~MediaUiModel()
+	{ /* ??? */}
+
+private:
+	void MediaFoundHandler(const MediaPtr& m)
+	{ _uiThread.post([&]() { this->AddRow(MediaUiModelRow(m)); }); }
 };
 ```
