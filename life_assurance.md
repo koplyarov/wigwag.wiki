@@ -39,7 +39,7 @@ struct my_life_assurance
 
 	struct life_assurance
 	{
-		void reset_life_assurance(const shared_data& sd) { /*...*/ }
+		void release_life_assurance(const shared_data& sd) { /*...*/ }
 		bool node_should_be_released() const { /*...*/ }
 		bool release_node() const { /*...*/ }
 	};
@@ -69,7 +69,7 @@ A shared_data object is stored inside a signal, and may hold any objects that ar
 ```c++
 struct life_assurance
 {
-	void reset_life_assurance(const shared_data& sd) { /*...*/ }
+	void release_life_assurance(const shared_data& sd) { /*...*/ }
 	bool node_should_be_released() const { /*...*/ }
 	bool release_node() const { /*...*/ }
 };
@@ -104,9 +104,9 @@ life_assurance();
 A default constructor is used to create a new life_assurance object in the [[signal::connect()|signal#connect]] method.
 
 ## Required life_assurance nested class methods
-### reset_life_assurance
+### release_life_assurance
 ```c++
-void reset_life_assurance();
+void release_life_assurance();
 ```
 This method is invoked when disconnecting from a signal.  
 Any subsequent [execution_guard::is_alive()](#is_alive) calls should return false, and the method should block if there are any associated [execution_guards](#execution_guard) objects until these objects are destroyed.
