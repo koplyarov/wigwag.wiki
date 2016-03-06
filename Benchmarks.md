@@ -32,8 +32,8 @@
 ## Windows 10
 |                           | ui_signal | signal | boost | boost, tracking |
 | ------------------------- | --------: | -----: | ----: | --------------: |
-| memory per signal, bytes  |         0 |      0 |     0 |                 |
-| memory per handler, bytes |         0 |      0 |     0 |               0 |
+| memory per signal, bytes  |        37 |    222 |   340 |                 |
+| memory per handler, bytes |        70 |     86 |   243 |             267 |
 
 # Performance
 **Benchmarking method:**
@@ -52,8 +52,8 @@
 ## Windows 10
 |                          | ui_signal | signal | boost | boost, tracking |
 | ------------------------ | --------: | -----: | ----: | --------------: |
-| creating signal, ns      |         0 |      0 |     0 |                 |
-| destroying signal, ns    |         0 |      0 |     0 |                 |
-| connecting, ns           |         0 |      0 |     0 |               0 |
-| disconnecting, ns        |         0 |      0 |     0 |               0 |
-| invoking, ns per handler |         0 |      0 |     0 |               0 |
+| creating signal, ns      |        63 |    184 |   995 |                 |
+| destroying signal, ns    |        47 |    172 |   632 |                 |
+| connecting, ns           |       130 |    196 |   950 |            1193 |
+| disconnecting, ns        |        62 |     78 |   264 |             328 |
+| invoking, ns per handler |        11 |     43 |    87 |             222 |
