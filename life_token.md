@@ -24,7 +24,7 @@ public:
 	life_token(life_token&& other);
 	~life_token();
 
-	void reset();
+	void release();
 
 	life_token(const life_token&) = delete;
 	life_token& operator = (const life_token&) = delete;
@@ -44,7 +44,7 @@ You can also use it in your code for any callback-like entities (e.g. listeners 
   * [destructor](#destructor)
   * [copy constructor](#copy-constructor)
 * [Methods](#methods)
-  * [reset](#reset)
+  * [release](#release)
 * [Operators](#operators)
   * [operator =](#assignment-operator)
 
@@ -90,7 +90,7 @@ Moves a life_token object.
 ```c++
 ~life_token();
 ```
-Resets a life_token object if it hasn't been reset before.  
+Releases a life_token object if it hasn't been released before.  
 If a life_token object was locked via [execution_guard](#execution_guard), the destructor blocks until all the [execution_guards](#execution_guard) are released.
 
 ## copy constructor
@@ -100,12 +100,12 @@ life_token(const life_token&) = delete;
 The copy constructor is prohibited
 
 # Methods
-## reset
+## release
 ```c++
-void reset();
+void release();
 ```
-Resets a life_token object if it hasn't been reset before.  
-If a life_token object was locked via [execution_guard](#execution_guard), the reset method blocks until all the [execution_guards](#execution_guard) are released.
+Releases a life_token object if it hasn't been released before.  
+If a life_token object was locked via [execution_guard](#execution_guard), the release method blocks until all the [execution_guards](#execution_guard) are released.
 
 # Operators
 ## operator =
