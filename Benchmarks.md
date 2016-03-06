@@ -11,9 +11,9 @@
   * [Signal handlers](#)
 
 # Implementations to compare
-* *ui_signal* - the most lightweight wigwag::signal version. No threading, no populators, no handler life control. Great for UI components.
-* *signal* - A default wigwag signal configuration. Suits most developers.
-* *boost* - Signals from boost::signals2 library. Both tracking and non-tracking slot versions are used in handler comparison.
+* ***ui_signal*** - the most lightweight wigwag::signal version. No threading, no populators, no handler life control. Great for UI components.
+* ***signal*** - a default wigwag signal configuration. Suits most developers.
+* ***boost*** - signals from boost::signals2 library. Both tracking and non-tracking slot versions are used in handler comparison.
 
 # Environment
 **Operating systems:** Ubuntu 15.10, Windows 10  
