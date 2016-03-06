@@ -14,6 +14,8 @@ public:
 	token(token&& other);
 	~token();
 
+	token& operator = (token&& other);
+
 	token(const token&) = delete;
 	token& operator = (const token&) = delete;
 
@@ -100,6 +102,14 @@ Releases the associated resource (e.g. signal connection).
 <a name="assignment-operator"/>
 ## operator =
 ```c++
+(1)
 token& operator = (const token&) = delete;
+
+(2)
+token& operator = (token&&);
 ```
-The assignment operator is prohibited
+_(1)_  
+The copy assignment operator is prohibited
+
+_(2)_  
+The move assignment operator resets the token object, and then moves the resource ownership from another one
