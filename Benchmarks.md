@@ -49,7 +49,7 @@
 | disconnecting, ns        |       100 |    165 |   163 |              49 |
 | invoking, ns per handler |         6 |     33 |    39 |              70 |
 
-### Windows 10
+## Windows 10
 |                          | ui_signal | signal | boost | boost, tracking |
 | ------------------------ | --------: | -----: | ----: | --------------: |
 | creating signal, ns      |         0 |      0 |     0 |                 |
