@@ -132,7 +132,21 @@ private:
 
 # Wigwag approach
 ## Populators
+A populator is a function that is passed to a signal constructor, and is invoked when a new handler is connected to a signal. The handler is passed as a parameter, and signal owner may implement any state populating algorithm.
+```c++
+StorageManager::StorageManager()
+	: OnStorageAdded([&](const std::function<void(const StoragePtr&)>& h) { for (auto&& s : _storages) h(s); })
+{ }
+
+// ...
+
+// Both receiving already-there storages and subscribing to the new ones
+wigwag::token t = storageManager->OnStorageAdded.connect(&StorageHandler);
+```
+
 ## Blocking disconnect method
+```c++
+```
 
 # Code comparison
 ## wigwag
