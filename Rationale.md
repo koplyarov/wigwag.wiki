@@ -284,24 +284,84 @@ private:
 class MediaUiModel : public UiModel<MediaUiModelRow>
 {
 private:
-	boost::io_service&                    _uiThread;
-	boost::signals2::scoped_connection    _connection;
+	class AsyncMediaHandler
+	{
+	private:
+		boost::io_service&    _uiThread;
+		MediaUiModel*         _inst;
+		mutable std::mutex    _mutex;
+
+	public:
+		AsyncMediaHandler(boost::io_service& uiThread, MediaUiModel* inst)
+			: _uiThread(uiThread), _inst(inst)
+		{ }
+
+		void Release()
+		{
+			std::lock_guard<std::mutex> l(_mutex);
+			_inst = nullptr;
+		}
+
+		static void MediaHandler(const std::weak_ptr<AsyncMediaHandler>& selfWeak, const MediaPtr& m)
+		{
+			auto self = selfWeak.lock();
+			if (!self)
+				return;
+
+			std::lock_guard<std::mutex> l(self->_mutex);
+			if (self->_inst) // The AsyncMediaHandler hasn't been released, thus _uiThread still references an alive object
+				self->_uiThread.post(std::bind(&AsyncMediaHandler::UiThreadHandler, selfWeak, m));
+		}
+
+	private:
+		static void UiThreadHandler(const std::weak_ptr<AsyncMediaHandler>& selfWeak, const MediaPtr& m)
+		{
+			auto self = selfWeak.lock();
+			if (!self)
+				return;
+
+			std::lock_guard<std::mutex> l(self->_mutex);
+			if (self->_inst) // The AsyncMediaHandler hasn't been released, thus _inst still references an alive object
+				self->_inst->AddRow(MediaUiModelRow(m));
+		}
+	};
+
+private:
+	std::shared_ptr<AsyncMediaHandler>    _asyncHandler;
 
 public:
 	MediaUiModel(boost::io_service& uiThread, const MediaScanner& scanner)
-		: _uiThread(uiThread)
 	{
-		std::lock_guard<std::recursive_mutex> l(scanner.GetMutex());
-		_connection = scanner.OnMediaFound.connect([&](const MediaPtr& m) { this->MediaFoundHandler(m); });
-		for (auto&& m : scanner.GetMedia())
-			AddRow(MediaUiModelRow(m))
+		try
+		{
+			_asyncHandler = std::make_shared<AsyncHandler>(std::ref(uiThread), this);
+
+			std::lock_guard<std::recursive_mutex> l(scanner.GetMutex());
+
+			boost::signals2::signal<void(const MediaPtr&)>::slot_type
+				slot(std::bind(&AsyncMediaHandler::MediaHandler, std::weak_ptr<AsyncMediaHandler>(_asyncHandler), std::placeholders::_1));
+			slot.track(_asyncHandler);
+			scanner.OnMediaFound.connect(slot);
+
+			for (auto&& m : scanner.GetMedia())
+				AddRow(MediaUiModelRow(m))
+		}
+		catch (...)
+		{
+			Destroy();
+			throw;
+		}
 	}
 
 	~MediaUiModel()
-	{ /* ??? */}
+	{ Destroy(); }
 
 private:
-	void MediaFoundHandler(const MediaPtr& m)
-	{ _uiThread.post([&]() { this->AddRow(MediaUiModelRow(m)); }); }
+	void Destroy()
+	{
+		if (_asyncHandler)
+			_asyncHandler->Release(); // Async code does not access MediaUiModel after this line, so it is safe to destroy other members
+		_asyncHandler.reset();
+	}
 };
 ```
