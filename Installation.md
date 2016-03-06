@@ -5,7 +5,8 @@
 * [Requirements](#requirements)
 * [Downloading](#downloading)
   * [If you use git](#if-you-use-git)
-  * [If you use Subversion](#if-you-use-subversion)
+  * [If you use mercurial](#if-you-use-mercurial)
+  * [If you use subversion](#if-you-use-subversion)
   * [None of the above](#none-of-the-above)
 * [Setting the include path](#setting-the-include-path)
 
@@ -24,7 +25,16 @@ git submodule add https://github.com/koplyarov/wigwag.git ./thirdparty/wigwag
 git submodule update
 ```
 
-## If you use Subversion
+## If you use mercurial
+Add https://github.com/koplyarov/wigwag.git as a subrepository
+```
+cd $PROJECT_DIR
+echo "thirdparty/wigwag = [git]https://github.com/koplyarov/wigwag.git" >> .hgsub
+hg add .hgsub
+git clone https://github.com/koplyarov/wigwag.git thirdparty/wigwag
+```
+
+## If you use subversion
 Add https://github.com/koplyarov/wigwag/trunk to the svn:externals property
 ```
 cd $PROJECT_DIR
