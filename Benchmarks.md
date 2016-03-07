@@ -3,7 +3,7 @@
 # Table of contents
 * [Implementations to compare](#implementations-to-compare)
 * [Environment](#environment)
-* [Memory consumption](#memory consumption)
+* [Memory consumption](#memory-consumption)
 * [Performance](#performance)
 
 # Implementations to compare
