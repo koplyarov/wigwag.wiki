@@ -21,7 +21,7 @@ Most signal implementations (e.g. boost::signals2 and Qt) have the following des
 There is no natural way to connect to a signal and obtain the object’s state without a race condition
 
 ### The problem
-Let’s implement a StorageManager class that manages removable storages (USB sticks, DVD disks, etc.)
+Let’s implement a *StorageManager* class that manages removable storages (USB sticks, DVD disks, etc.)
 ```c++
 class StorageManager
 {
@@ -79,13 +79,13 @@ public:
 ```
 
 This code actually works, but has some issues:
-* If you want to use a nonrecursive mutex, you cannot lock it inside the GetStorages method anymore, so you actually lose the thread-safety of the StorageManager
-* You cannot eliminate the copying of the storages collection in the GetStorages method without losing the thread-safety of the StorageManager
-* You a forced to expose the std::vector (or any other container) in the StorageManager public interface, although it's just some implementation details
+* If you want to use a nonrecursive mutex, you cannot lock it inside the *GetStorages* method anymore, so you actually lose the thread-safety of the *StorageManager*
+* You cannot eliminate the copying of the storages collection in the *GetStorages* method without losing the thread-safety of the *StorageManager*
+* You a forced to expose the *std::vector* (or any other container) in the *StorageManager* public interface, although it's just some implementation details
 * The code that connects to a signal is large, and looks very copy-pasted for any signal with an associated state
 
 ## Nonblocking disconnect method
-The “disconnect” method does not guarantee that the execution flow is out of the signal handler right after disconnecting.
+The *disconnect* method does not guarantee that the execution flow is out of the signal handler right after disconnecting.
 
 ### The problem
 Let’s implement a simple MediaScanner class
@@ -111,13 +111,13 @@ private:
 	{ /* Long process here */ }
 };
 ```
-The naive implementation doesn't work because the disconnect method only guarantees that if the signal is invoked after disconnecting, it will not invoke the disconnected handler.  
-But if the handler is being executed from another thread, the disconnect method does not wait for its completion, so you destroy the MediaScanner object while still accessing it from the handler. This, of course, leads to a crash.
+The naive implementation doesn't work because the *disconnect* method only guarantees that if the signal is invoked after disconnecting, it will not invoke the disconnected handler.  
+But if the handler is being executed from another thread, the disconnect method does not wait for its completion, so you destroy the *MediaScanner* object while still accessing it from the handler. This, of course, leads to a crash.
 
 ### Common solution
-Boost suggests using the slot_type::track_foreign method (slot_type::track if you use boost::weak_ptr). You should pass a weak_ptr to some object as a parameter, and the signal handler will be disconnected after the weak_ptr expires.
+Boost suggests using the *slot_type::track_foreign* method (*slot_type::track* if you use *boost::weak_ptr*). You should pass a *weak_ptr* to some object as a parameter, and the signal handler will be disconnected after the *weak_ptr* expires.
 
-The first problem is that you need a weak_ptr to a connected object. The most reasonable way to achieve that is to implement a factory method that creates a MediaScanner object, properly connects it to a signal, and returns a shared_ptr to it.
+The first problem is that you need a *weak_ptr* to a connected object. The most reasonable way to achieve that is to implement a factory method that creates a *MediaScanner* object, properly connects it to a signal, and returns a *shared_ptr* to it.
 
 ```c++
 class MediaScanner
@@ -153,19 +153,19 @@ Whoa, all this code for nothing but connecting to a single signal?
 
 Again, this works, but has some drawbacks:
 * Damn lot of code that you will copy-paste for each and every signal
-* The initialization of a MediaScanner object is split into two parts: signals-related and everything else
-* You are forced to use own the MediaScanner object via shared_ptr
-* You cannot be sure that a MediaScanner object is destroyed after you release the last shared_ptr referencing it. This may be an issue if the MediaScanner uses some limited resource, which you want to reuse after destroying the MediaScanner.
+* The initialization of a *MediaScanner* object is split into two parts: signals-related and everything else
+* You are forced to use own the *MediaScanner* object via *shared_ptr*
+* You cannot be sure that a *MediaScanner* object is destroyed after you release the last *shared_ptr* referencing it. This may be an issue if the *MediaScanner* uses some limited resource, which you want to reuse after destroying the *MediaScanner*.
 
 ## No safe way to disconnect an asynchronous handler
-The disconnect method does not cancel the already-fired async handlers.
+The *disconnect* method does not cancel the already-fired async handlers.
 
 ### The problem
 Now it is time to implement a model for some imaginary MVC framework. It should handle all found media files, and append a row for each one.
 
 The important thing here is that the model is a UI object, so it should be accessed from the UI thread only. So you have to pass the media file to the UI thread in the signal handler.
 
-Also, you usually have no way to use a shared_ptr for holding an instance of your model because the UI system has its own parent-child hierarchy. This raises the previous problem but that is not the main point, so I will not dwell on that here.
+Also, you usually have no way to use a *shared_ptr* for holding an instance of your model because the UI system has its own parent-child hierarchy. This raises the previous problem but that is not the main point, so I will not dwell on that here.
 
 ```c++
 class MediaUiModel : public UiModel<MediaUiModelRow>
@@ -196,11 +196,11 @@ private:
 	}
 };
 ```
-The MediaHandler method is invoked from the MediaScanner thread, and posts the message to the UI thread.
-Unfortunately, when you disconnect a signal handler and destroy the MediaUiModel object, there might be some pending messages in the UI thread, that will later access the destroyed MediaUiModel.
+The *MediaHandler* method is invoked from the *MediaScanner* thread, and posts the message to the UI thread.
+Unfortunately, when you disconnect a signal handler and destroy the *MediaUiModel* object, there might be some pending messages in the UI thread, that will later access the destroyed *MediaUiModel*.
 
 ### Common solution
-In Qt you have the disconnect/deleteLater methods that you should invoke in the owning object:
+In Qt you have the *disconnect*/*deleteLater* methods that you should invoke in the owning object:
 ```c++
 model->disconnect();
 model->deleteLater();
@@ -220,7 +220,7 @@ StorageManager::StorageManager()
 { }
 ```
 
-Or you may use the decltype operator:
+Or you may use the *decltype* operator:
 ```c++
 StorageManager::StorageManager()
 	: OnStorageAdded([&](const decltype(OnStorageAdded)::handler_type& h) { for (auto&& s : _storages) h(s); })
@@ -234,13 +234,13 @@ StorageManager::StorageManager()
 { }
 ```
 
-So, the client code just invokes the signal::connect methods to atomically receive the already-there storages and subscribe to the new ones.
+So, the client code just invokes the [[signal::connect|signal#connect]] method to atomically receive the already-there storages and subscribe to the new ones.
 ```c++
 wigwag::token t = storageManager->OnStorageAdded.connect(&StorageHandler);
 ```
 
 ## Blocking disconnect method
-Unlike the boost::signals2 and Qt implementations, wigwag signals have a blocking disconnect method (actually, [[token::reset]|token#reset] or [[token destructor|token#destuctor]]. You may be absolutely sure that the handler is not being executed in any threads after you disconnected it, so you may safely destroy anything it accesses.
+Unlike the boost::signals2 and Qt implementations, wigwag signals have a blocking disconnect method (actually, [[token::reset|token#reset]] or [[token destructor|token#destructor]]. You may be absolutely sure that the handler is not being executed in any threads after you disconnected it, so you may safely destroy anything it has access to.
 
 ```c++
 class MediaScanner
@@ -264,7 +264,7 @@ private:
 ## Safely disconnecting async handlers
 Wigwag library supports asynchronous handlers, and disconnecting them is absolutely as safe as disconnecting the synchronous ones. You may still be sure that the handler is not being executed in its thread after you disconnected it.
 
-If you need an asynchronous handler, you should use the [[signal::connect|signal#connect]] overload with a [[task_executor]] parameter. When a signal is fired, the handler is invoked in that task_executor.
+If you need an asynchronous handler, you should use the [[signal::connect|signal#connect]] overload with a [[task_executor]] parameter. When a signal is fired, the handler is invoked in that *task_executor*.
 
 ```c++
 class MediaUiModel : public UiModel<MediaUiModelRow>
@@ -281,15 +281,15 @@ public:
 };
 ```
 
-You just call the same [[token::reset|token#reset]] methods, and then you may destroy whatever the handler have been accessed.
+You just call the same [[token::reset|token#reset]] method and then may destroy whatever the handler has been accessed.
 
 # Code comparison
 So, here's some code for you to compare.
 
 There are three classes:
-* A StorageManager class that notifies upper layers of new removable storages
-* A MediaScanner class that handles the removable storages and scans them for media files
-* A MediaUiModel class that is a UI model for presenting the found media files
+* A *StorageManager* class that notifies upper layers of new removable storages
+* A *MediaScanner* class that handles the removable storages and scans them for media files
+* A *MediaUiModel* class that is a UI model for presenting the found media files
 
 ## wigwag
 **StorageManager.hpp**
