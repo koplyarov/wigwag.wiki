@@ -17,7 +17,7 @@ Most signal implementations (e.g. boost::signals2 and Qt) have two problems:
 ## No way to obtain an associated state
 There is no natural way to connect to a signal and obtain the object’s state without a race condition
 
-### The Problem
+### The problem
 Let’s implement a StorageManager class that manages removable storages (USB sticks, DVD disks, etc.)
 ```c++
 class StorageManager
@@ -84,7 +84,7 @@ This code actually works, but has some issues:
 ## Nonblocking disconnect method
 The “disconnect” method does not guarantee that the execution flow is out of the signal handler right after disconnecting.
 
-### The Problem
+### The problem
 Let’s implement a simple MediaScanner class
 ```c++
 class MediaScanner
@@ -161,14 +161,29 @@ A populator is a function that is passed to a signal constructor, and is invoked
 StorageManager::StorageManager()
 	: OnStorageAdded([&](const std::function<void(const StoragePtr&)>& h) { for (auto&& s : _storages) h(s); })
 { }
+```
 
-// ...
+Or you may use the decltype operator:
+```c++
+StorageManager::StorageManager()
+	: OnStorageAdded([&](const decltype(OnStorageAdded)::handler_type& h) { for (auto&& s : _storages) h(s); })
+{ }
+```
 
-// Both receiving already-there storages and subscribing to the new ones
+Or if you use C++14, the signal initialization may be as short as this:
+```c++
+StorageManager::StorageManager()
+	: OnStorageAdded([&](auto&& h) { for (auto&& s : _storages) h(s); })
+{ }
+```
+
+So, the client code just invokes the signal::connect methods to atomically receive the already-there storages and subscribe to the new ones.
+```c++
 wigwag::token t = storageManager->OnStorageAdded.connect(&StorageHandler);
 ```
 
 ## Blocking disconnect method
+Unlike the boost::signals2 and Qt implementations, wigwag signals have a blocking disconnect method (actually, [[token::reset]|token#reset] or [[token destructor|token#destuctor]]. You may be absolutely sure that the handler is not being executed in any threads after you disconnected it, so you may safely destroy anything it accesses.
 
 ```c++
 class MediaScanner
@@ -190,6 +205,13 @@ private:
 ```
 
 # Code comparison
+So, here's some code for you to compare.
+
+There are three classes:
+* A StorageManager class that notifies upper layers of new removable storages
+* A MediaScanner class that handles the removable storages and scans them for media files
+* A MediaUiModel class that is a UI model for presenting the found media files
+
 ## wigwag
 **StorageManager.hpp**
 ```c++
