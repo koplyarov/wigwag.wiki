@@ -10,7 +10,7 @@
 * [Code comparison](#code-comparison)
 
 # Two common problems
-Most signal implementations have two problems:
+Most signal implementations (e.g. boost::signals2 and Qt) have two problems:
 * No way to obtain an associated state
 * A nonblocking disconnect method
 
@@ -77,9 +77,9 @@ public:
 
 This code actually works, but has some issues:
 * If you want to use a nonrecursive mutex, you cannot lock it inside the GetStorages method anymore, so you actually lose the thread-safety of the StorageManager
-* You cannot eliminate the copying of the storages collection in the GetStorages method without losing the thread-safety
-* The code that connects to a signal is large, and looks very copy-pasted for any signal with an associated state
+* You cannot eliminate the copying of the storages collection in the GetStorages method without losing the thread-safety of the StorageManager
 * You a forced to expose the std::vector (or any other container) in the StorageManager public interface, although it's just some implementation details
+* The code that connects to a signal is large, and looks very copy-pasted for any signal with an associated state
 
 ## Nonblocking disconnect method
 The “disconnect” method does not guarantee that the execution flow is out of the signal handler right after disconnecting.
@@ -94,9 +94,7 @@ private:
 
 public:
 	MediaScanner(const StorageManagerPtr& storageManager)
-	{
-		_connection = storageManager->OnStorageAdded.connect([&](const StoragePtr& s) { this->StorageHandler(s); });
-	}
+	{ _connection = storageManager->OnStorageAdded.connect([&](const StoragePtr& s) { this->StorageHandler(s); }); }
 
 	~MediaScanner()
 	{
@@ -110,14 +108,19 @@ private:
 	{ /* Long process here */ }
 };
 ```
-Blah blah
+The naive implementation doesn't work because the disconnect method only guarantees that if the signal is invoked after disconnecting, it will not invoke the disconnected handler.  
+But if the handler is being executed from another thread, the disconnect method does not wait for its completion, so you destroy the MediaScanner object while still accessing it from the handler. This, of course, leads to a crash.
 
 ### Common solution
+Boost suggests using the slot_type::track_foreign method (slot_type::track if you use boost::weak_ptr). You should pass a weak_ptr to some object as a parameter, and the signal handler will be disconnected after the weak_ptr expires.
+
+The first problem is that you need a weak_ptr to a connected object. The most reasonable way to achieve that is to implement a factory method that creates a MediaScanner object, properly connects it to a signal, and returns a shared_ptr to it.
+
 ```c++
 class MediaScanner
 {
 public:
-	static shared_ptr<MediaScanner> Create(const StorageManagerPtr& storageManager)
+	static std::shared_ptr<MediaScanner> Create(const StorageManagerPtr& storageManager)
 	{
 		std::lock_guard<std::recursive_mutex> l(storageManager->GetMutex());
 
@@ -125,7 +128,7 @@ public:
 
 		boost::signals2::signal<void(const StoragePtr&)>::slot_type
 			slot(bind(&MediaScanner::StorageHandler, result.get(), _1));
-		slot.track(result);
+		slot.track_foreign(result);
 
 		storageManager->OnStorageAdded.connect(slot);
 		for (auto&& storage : storageManager->GetStorages())
@@ -136,12 +139,20 @@ public:
 
 private:
 	MediaScanner() // private constructor!
-	{ }
+	{ /* initialize everything except signal connections * / }
 
 	void StorageHandler(const StoragePtr& storage);
 	{ /* Long process here */ }
 };
 ```
+
+Whoa, all this code for nothing but connecting to a single signal?
+
+Again, this works, but has some drawbacks:
+* Damn lot of code that you will copy-paste for each and every signal
+* The initialization of a MediaScanner object is split into two parts: signals-related and everything else
+* You are forced to use own the MediaScanner object via shared_ptr
+* You cannot be sure that a MediaScanner object is destroyed after you release the last shared_ptr referencing it. This may be an issue if the MediaScanner uses some limited resource, which you want to reuse after destroying the MediaScanner.
 
 # Wigwag approach
 ## Populators
@@ -294,7 +305,7 @@ public:
 		MediaScannerPtr result(new MediaScanner);
 
 		boost::signals2::signal<void(const StoragePtr&)>::slot_type slot(std::bind(&MediaScanner::StorageHandler, result.get(), std::placeholders::_1));
-		slot.track(result);
+		slot.track_foreign(result);
 
 		storageManager->OnStorageAdded.connect(slot);
 		for (auto&& storage : storageManager->GetStorages())
@@ -384,7 +395,7 @@ public:
 
 			boost::signals2::signal<void(const MediaPtr&)>::slot_type
 				slot(std::bind(&AsyncMediaHandler::MediaHandler, std::weak_ptr<AsyncMediaHandler>(_asyncHandler), std::placeholders::_1));
-			slot.track(_asyncHandler);
+			slot.track_foreign(_asyncHandler);
 			scanner.OnMediaFound.connect(slot);
 
 			for (auto&& m : scanner.GetMedia())
