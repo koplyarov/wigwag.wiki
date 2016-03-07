@@ -1,18 +1,21 @@
 [[Back to home|Home]]
 
 # Table of contents
-* [Two common problems](#two-common-problems)
+* [Common signals problems](#common-signals-problems)
   * [No way to obtain an associated state](#no-way-to-obtain-an-associated-state)
   * [Nonblocking disconnect method](#nonblocking-disconnect-method)
+  * [No safe way to disconnect an asynchronous handler](#no-safe-way-to-disconnect-an-asynchronous-handler)
 * [Wigwag approach](#wigwag-approach)
   * [Populators](#populators)
   * [Blocking disconnect method](#blocking-disconnect-method)
+  * [Safely disconnecting async handlers](#safely-disconnecting-async-handlers)
 * [Code comparison](#code-comparison)
 
-# Two common problems
-Most signal implementations (e.g. boost::signals2 and Qt) have two problems:
+# Common signals problems
+Most signal implementations (e.g. boost::signals2 and Qt) have the following design problems:
 * No way to obtain an associated state
 * A nonblocking disconnect method
+* No safe way to disconnect an asynchronous handler
 
 ## No way to obtain an associated state
 There is no natural way to connect to a signal and obtain the object’s state without a race condition
@@ -154,6 +157,60 @@ Again, this works, but has some drawbacks:
 * You are forced to use own the MediaScanner object via shared_ptr
 * You cannot be sure that a MediaScanner object is destroyed after you release the last shared_ptr referencing it. This may be an issue if the MediaScanner uses some limited resource, which you want to reuse after destroying the MediaScanner.
 
+## No safe way to disconnect an asynchronous handler
+The disconnect method does not cancel the already-fired async handlers.
+
+### The problem
+Now it is time to implement a model for some imaginary MVC framework. It should handle all found media files, and append a row for each one.
+
+The important thing here is that the model is a UI object, so it should be accessed from the UI thread only. So you have to pass the media file to the UI thread in the signal handler.
+
+Also, you usually have no way to use a shared_ptr for holding an instance of your model because the UI system has its own parent-child hierarchy. This raises the previous problem but that is not the main point, so I will not dwell on that here.
+
+```c++
+class MediaUiModel : public UiModel<MediaUiModelRow>
+{
+private:
+	boost::io_service&             _uiThread;
+	boost::signals2::connection    _connection;
+
+public:
+	MediaUiModel(boost::io_service& uiThread, const MediaScanner& scanner)
+		: _uiThread(uiThread)
+	{
+		std::lock_guard<std::recursive_mutex> l(scanner.GetMutex());
+		scanner.OnMediaFound.connect([&](const MediaPtr& m) { this->MediaHandler(m); });
+		for (auto&& m : scanner.GetMedia())
+			AppendRow(MediaUiModelRow(m))
+	}
+
+	~MediaUiModel()
+	{
+		_connection.disconnect();
+	}
+
+private:
+	void MediaHandler(const MediaPtr& m) // This method is not invoked from the UI thread!
+	{
+		_uiThread.post([&]() { this->AppendRow(MediaUiModelRow(m)); });
+	}
+};
+```
+The MediaHandler method is invoked from the MediaScanner thread, and posts the message to the UI thread.
+Unfortunately, when you disconnect a signal handler and destroy the MediaUiModel object, there might be some pending messages in the UI thread, that will later access the destroyed MediaUiModel.
+
+### Common solution
+In Qt you have the disconnect/deleteLater methods that you should invoke in the owning object:
+```c++
+model->disconnect();
+model->deleteLater();
+```
+
+This is acceptable, but, I believe, is an encapsulation violation.
+
+In boost::signals2 things get much worse. I don't really want to duplicate that much code, so you can read a working solution [here](#boost-async-handler).
+
+
 # Wigwag approach
 ## Populators
 A populator is a function that is passed to a signal constructor, and is invoked when a new handler is connected to a signal. The handler is passed as a parameter, and signal owner may implement any state populating algorithm.
@@ -203,6 +260,28 @@ private:
 	{ /* Long process here */ }
 };
 ```
+
+## Safely disconnecting async handlers
+Wigwag library supports asynchronous handlers, and disconnecting them is absolutely as safe as disconnecting the synchronous ones. You may still be sure that the handler is not being executed in its thread after you disconnected it.
+
+If you need an asynchronous handler, you should use the [[signal::connect|signal#connect]] overload with a [[task_executor]] parameter. When a signal is fired, the handler is invoked in that task_executor.
+
+```c++
+class MediaUiModel : public UiModel<MediaUiModelRow>
+{
+private:
+	wigwag::token    _token;
+
+public:
+	MediaUiModel(const std::shared_ptr<wigwag::task_executor>& uiThread, const MediaScanner& scanner)
+	{ _token = scanner.OnMediaFound.connect(uiThread, [&](const MediaPtr& m) { this->AppendRow(MediaUiModelRow(m)); }); }
+
+	~MediaUiModel()
+	{ _token.reset(); }
+};
+```
+
+You just call the same [[token::reset|token#reset]] methods, and then you may destroy whatever the handler have been accessed.
 
 # Code comparison
 So, here's some code for you to compare.
@@ -270,7 +349,7 @@ private:
 
 public:
 	MediaUiModel(const std::shared_ptr<wigwag::task_executor>& uiThread, const MediaScanner& scanner)
-	{ _token = scanner.OnMediaFound.connect(uiThread, [&](const MediaPtr& m) { this->AddRow(MediaUiModelRow(m)); }); }
+	{ _token = scanner.OnMediaFound.connect(uiThread, [&](const MediaPtr& m) { this->AppendRow(MediaUiModelRow(m)); }); }
 
 	~MediaUiModel()
 	{ _token.reset(); }
@@ -356,6 +435,7 @@ private:
 };
 ```
 
+<a name="boost-async-handler"/>
 **MediaUiModel.hpp**
 ```c++
 class MediaUiModel : public UiModel<MediaUiModelRow>
@@ -399,7 +479,7 @@ private:
 
 			std::lock_guard<std::mutex> l(self->_mutex);
 			if (self->_inst) // The AsyncMediaHandler hasn't been released, thus _inst still references an alive object
-				self->_inst->AddRow(MediaUiModelRow(m));
+				self->_inst->AppendRow(MediaUiModelRow(m));
 		}
 	};
 
@@ -421,7 +501,7 @@ public:
 			scanner.OnMediaFound.connect(slot);
 
 			for (auto&& m : scanner.GetMedia())
-				AddRow(MediaUiModelRow(m))
+				AppendRow(MediaUiModelRow(m))
 		}
 		catch (...)
 		{
