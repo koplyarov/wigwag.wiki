@@ -20,26 +20,30 @@ There is no natural way to connect to a signal and obtain the object’s state w
 ### The Problem
 Let’s implement a StorageManager class that manages removable storages (USB sticks, DVD disks, etc.)
 ```c++
-struct StorageManager
+class StorageManager
 {
+public:
 	std::vector<StoragePtr> GetStorages() const;
 	boost::signals2::signal<void(const StoragePtr&)> OnStorageAdded;
+
+	// ...
 };
 ```
 
-There’s a race condition in the client code.  
+If you try to connect to the signal and obtain the storages that have been added before you connected, you will soon discover a race condition in your code.
+
 It doesn't work this way...
 ```c++
 storageManager->OnStorageAdded.connect(&StorageHandler);
 
 // If a storage device is added before the for loop, we get it twice
-for (const auto& storage : storageManager->GetStorages())
+for (auto&& storage : storageManager->GetStorages())
 	StorageHandler(storage);
 ```
 
 ...and it doesn't work that way
 ```c++
-for (const auto& storage : storageManager->GetStorages())
+for (auto&& storage : storageManager->GetStorages())
 	StorageHandler(storage);
 
 // If a storage device is added before we connect to a signal, it is lost
@@ -47,25 +51,35 @@ storageManager->OnStorageAdded.connect(&StorageHandler);
 ```
 
 ### Common solution
+Well since there is a race condition, it looks natural to guard the state with a mutex. So you add a getter for one.
 ```c++
-struct StorageManager
+class StorageManager
 {
-	std::mutex& GetMutex() const;
+public:
+	std::recursive_mutex& GetMutex() const;
 
 	boost::signals2::signal<void(const StoragePtr&)> OnStorageAdded;
 	std::vector<StoragePtr> GetStorages() const;
+
+	// ...
 };
 
 // ...
 
 {
-	std::lock_guard<std::mutex> l(storageManager->GetMutex());
+	std::lock_guard<std::recursive_mutex> l(storageManager->GetMutex());
 
 	storageManager->OnStorageAdded.connect(&StorageHandler);
-	for (const auto& storage : storageManager->GetStorages())
+	for (auto&& storage : storageManager->GetStorages())
 		StorageHandler(storage);
 }
 ```
+
+This code actually works, but has some issues:
+* If you want to use a nonrecursive mutex, you cannot lock it inside the GetStorages method anymore, so you actually lose the thread-safety of the StorageManager
+* You cannot eliminate the copying of the storages collection in the GetStorages method without losing the thread-safety
+* The code that connects to a signal is large, and looks very copy-pasted for any signal with an associated state
+* You a forced to expose the std::vector (or any other container) in the StorageManager public interface, although it's just some implementation details
 
 ## Nonblocking disconnect method
 The “disconnect” method does not guarantee that the execution flow is out of the signal handler right after disconnecting.
@@ -81,8 +95,7 @@ private:
 public:
 	MediaScanner(const StorageManagerPtr& storageManager)
 	{
-		_connection = storageManager->OnStorageAdded.connect(
-		bind(&MediaScanner::StorageHandler, this, _1));
+		_connection = storageManager->OnStorageAdded.connect([&](const StoragePtr& s) { this->StorageHandler(s); });
 	}
 
 	~MediaScanner()
@@ -106,16 +119,16 @@ class MediaScanner
 public:
 	static shared_ptr<MediaScanner> Create(const StorageManagerPtr& storageManager)
 	{
-		lock_guard<mutex> l(storageManager->GetMutex());
+		std::lock_guard<std::recursive_mutex> l(storageManager->GetMutex());
 
 		MediaScannerPtr result(new MediaScanner);
 
-		signal<void(const StoragePtr&)>::slot_type
-		slot(bind(&MediaScanner::StorageHandler, result.get(), _1));
+		boost::signals2::signal<void(const StoragePtr&)>::slot_type
+			slot(bind(&MediaScanner::StorageHandler, result.get(), _1));
 		slot.track(result);
 
 		storageManager->OnStorageAdded.connect(slot);
-		for (const auto& storage : storageManager->GetStorages())
+		for (auto&& storage : storageManager->GetStorages())
 			result->StorageHandler(storage);
 
 		return result;
@@ -145,7 +158,24 @@ wigwag::token t = storageManager->OnStorageAdded.connect(&StorageHandler);
 ```
 
 ## Blocking disconnect method
+
 ```c++
+class MediaScanner
+{
+private:
+	wigwag::token	         _token;
+
+public:
+	MediaScanner(const StorageManagerPtr& storageManager)
+	{ _token = storageManager->OnStorageAdded.connect([&](const StoragePtr& s) { this->StorageHandler(s); }); }
+
+	~MediaScanner()
+	{ _token.reset(); } // This line blocks if the signal handler is being executed from another thread
+
+private:
+	void StorageHandler(const StoragePtr& storage)
+	{ /* Long process here */ }
+};
 ```
 
 # Code comparison
