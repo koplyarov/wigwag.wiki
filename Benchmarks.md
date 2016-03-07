@@ -4,11 +4,7 @@
 * [Implementations to compare](#implementations-to-compare)
 * [Environment](#environment)
 * [Memory consumption](#memory consumption)
-  * [Signals](#)
-  * [Signal handlers](#)
 * [Performance](#performance)
-  * [Signals](#)
-  * [Signal handlers](#)
 
 # Implementations to compare
 * ***ui_signal*** - the most lightweight wigwag::signal version. No threading, no populators, no handler life control. Great for UI components.
