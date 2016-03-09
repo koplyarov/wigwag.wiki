@@ -65,6 +65,13 @@ struct my_threading
 	};
 };
 ```
+## Required nested types
+### lock_primitive
+```c++
+class lock_primitive;
+```
+A lock_primitive object is stored inside a signal.
+
 ## Required methods in lock_primitive nested class
 ### get_primitive
 ```c++
