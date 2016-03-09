@@ -462,8 +462,6 @@ private:
 		static void MediaHandler(const std::weak_ptr<AsyncMediaHandler>& selfWeak, const MediaPtr& m)
 		{
 			auto self = selfWeak.lock();
-			if (!self)
-				return;
 
 			std::lock_guard<std::mutex> l(self->_mutex);
 			if (self->_inst) // The AsyncMediaHandler hasn't been released, thus _uiThread still references an alive object
@@ -477,7 +475,6 @@ private:
 			if (!self)
 				return;
 
-			std::lock_guard<std::mutex> l(self->_mutex);
 			if (self->_inst) // The AsyncMediaHandler hasn't been released, thus _inst still references an alive object
 				self->_inst->AppendRow(MediaUiModelRow(m));
 		}
@@ -491,7 +488,7 @@ public:
 	{
 		try
 		{
-			_asyncHandler = std::make_shared<AsyncHandler>(std::ref(uiThread), this);
+			_asyncHandler = std::make_shared<AsyncMediaHandler>(std::ref(uiThread), this);
 
 			std::lock_guard<std::recursive_mutex> l(scanner.GetMutex());
 
