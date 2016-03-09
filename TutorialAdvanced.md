@@ -7,7 +7,7 @@
 # Signal policies
 The wigwag signals are highly customizable due to the use of policy-based design.
 
-Signal class has six policies to configure:
+Signal class has four policies to configure:
 * [[Exception handling|exception_handling]]
 * [[Threading|threading]]
 * [[State populating|state_populating]]
