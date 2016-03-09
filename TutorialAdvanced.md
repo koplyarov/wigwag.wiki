@@ -2,6 +2,7 @@
 
 # Table of contents
 * [Signal policies](#signal-policies)
+* [Signal constructors](#signal-constructors)
 * [Passing resource ownership and the withdrawers](#passing-resource-ownership-and-the-withdrawers)
 
 # Signal policies
@@ -95,6 +96,53 @@ public:
 	// ...
 };
 ```
+
+# Signal constructors
+Signal constructors have some [[variadic arguments|signal#variadic-arguments-constructor]], which are forwarded to the policies' internals if they have a constructor that accepts the passed type:
+
+**Single argument version:**
+* [[exception_handling|exception_handling#how-to-implement-your-own-policy]]
+* [[lock_primitive|threading#lock_primitive]]
+* [[handler_processor|state_populating#handler_processor]]
+
+**Two arguments version:**
+* [[exception_handling|exception_handling#how-to-implement-your-own-policy]], [[lock_primitive|threading#lock_primitive]]
+* [[exception_handling|exception_handling#how-to-implement-your-own-policy]], [[handler_processor|state_populating#handler_processor]]
+* [[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]
+
+**Three arguments version:**
+* [[exception_handling|exception_handling#how-to-implement-your-own-policy]], [[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]
+
+The default [[signal]] specialization has only one policy that may accept constructor arguments: the [[state_populating]]. Thus, you have only one option from all the above: [[handler_processor|state_populating#handler_processor]], which effectively accepts a [[populator|TutorialIntermediate#the-external-state-and-the-populators]] function.
+
+However, you may use the policies that may require some parameters to be initialized (e.g. [[shared_mutex|threading#shared_mutex]] that needs a shared_ptr to the mutex). In this case you should use one of these signal constructors.
+
+For example, if you want to share a single mutex between several signals, and at the same time you need populators, you should write something like this:
+```c++
+class MediaScanner
+{
+private:
+	MediaScannerState              _state;
+        std::vector<MediaPtr>          _media;
+	std::shared_ptr<std::mutex>    _mutex;
+	// ...
+
+public:
+	MediaScanner()
+		: _state(MediaScannerState::Idle),
+		  _mutex(std::make_shared<std::mutex>()),
+		  OnStateChanged(_mutex, [&](const decltype(OnStateChanged)::handler_type& h) { h(_state); }),
+		  OnMediaFound(_mutex, [&](const decltype(OnMediaFound)::handler_type& h) { for (auto&& m : _media) h(m); })
+	{ }
+
+	wigwag::signal<void(MediaScannerState), wigwag::exception_handling::default_, wigwag::threading::shared_mutex> OnStateChanged;
+	wigwag::signal<void(const MediaPtr&), wigwag::exception_handling::default_, wigwag::threading::shared_mutex> OnMediaFound;
+
+	// ...
+};
+```
+
+Here you invoke the signal constructor with two arguments, and the signal forwards them to ([[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]) pair because both [[lock_primitive|threading#lock_primitive]] has a constructor that accepts the std::shared_ptr<std::mutex> type, and [[handler_processor|state_populating#handler_processor]] has a constructor that accepts the std::function<void(const HandlerType_&)> type.
 
 # Passing resource ownership and the withdrawers
 ```c++
