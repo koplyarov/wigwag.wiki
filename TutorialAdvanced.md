@@ -16,13 +16,12 @@ Signal class has four policies to configure:
 You may get more detailed information at the [[reference|Reference#signal-policies]] page.  
 
 ## Using a non-default policy implementation
-Often, you may find a more suitable implementation for some policy. A good example is [[exception handling|exception_handling]]. The default policy rethrows all exceptions, so an error in one handler may prevent other from being invoked. It's much better to catch exceptions and log them. [[print_to_stderr|exception_handling#print_to_stderr]] implementation fits you perfectly if the stderr logging is OK for you.
+Often, you may find a more suitable implementation for some policy. A good example is [[exception handling|exception_handling]]. The default policy does not catch any exceptions, so an error in one handler may prevent other from being invoked. It's much better to catch exceptions and log them. [[print_to_stderr|exception_handling#print_to_stderr]] implementation fits you perfectly if you use std::exception subclasses only and the stderr logging is OK for you.
 ```c++
 signal<void(), exception_handling::print_to_stderr> s;
 token_pool tokens;
 
 tokens += s.connect([] { throw std::runtime_error("test exception"); });
-tokens += s.connect([] { throw 42; }); //Sorry :(
 
 s();
 ```
@@ -30,37 +29,29 @@ s();
 Output:
 ```
 std::exception in signal handler: test exception
-Unknown exception in signal handler!
 ```
 
 ## Developing your own policy implementation
-Sometimes you may want to make your own policy implementation. E.g. if there is no state associated with a signal it might be (but not necessarily!) better to use a read-write lock threading policy. This allows you to invoke the signal simultaneously from different threads without being blocked.
+Sometimes you may want to make your own policy implementation. E.g. you would like to use your project logger for logging the exceptions.
 
 ```c++
-struct read_write_lock
+struct log_exceptions
 {
-	class lock_primitive
+	template < typename Func_, typename... Args_ >
+	void handle_exceptions(Func_&& func, Args_&&... args) const
 	{
-	private:
-		mutable boost::shared_mutex	_mutex;
-
-	public:
-		boost::shared_mutex& get_primitive() const { return _mutex; }
-
-		void lock_connect() const { _mutex.lock(); }
-		void unlock_connect() const { _mutex.unlock(); }
-
-		void lock_invoke() const { _mutex.lock_shared(); }
-		void unlock_invoke() const { _mutex.unlock_shared(); }
-	};
+		try
+		{ func(std::forward<Args_>(args)...); }
+		catch (const std::exception& ex)
+		{ Logger::Log(LogLevel::Error) << "Uncaught std::exception: " << ex.what(); }
+	}
 };
 
 // ...
 
-wigwag::signal<void(), wigwag::exception_handling::default_, read_write_lock> s;
+wigwag::signal<void(), log_exceptions> s;
 s(); // Use the signal
 ```
-**Please note:** You should not use read-write locks if you do have an associated state. In this case you modify the state right before invoking the signal, so the read-only lock is not enough for you.
 
 ## Template aliases for your signal configuration
 Usually, you don't really need a variety of signals in your project, so it's convenient to use template aliases for several configurations that you use.
@@ -79,13 +70,31 @@ namespace my_project
 			wigwag::exception_handling::print_to_stderr,
 			wigwag::threading::none,
 			wigwag::state_populating::none,
-			wigwag::handlers_state_container::default_,
 			wigwag::life_assurance::none
 		>;
 }
 ```
 
-Now you have **my_project::signal** to use in the multithreaded my_project core and **myproject::ui_signal** that is perfectly suitable for UI due to minimal overhead.
+Now you have **my_project::signal** to use in the multithreaded my_project core and **myproject::ui_signal** that is perfectly suitable for UI due to minimal overhead:
+```c++
+class FileSystemListener
+{
+public:
+	signal<void(const FilePath&)> OnFileAttributesUpdated;
+
+	// ...
+};
+```
+
+```c++
+class Button
+{
+public:
+	ui_signal<void()> OnClick;
+
+	// ...
+};
+```
 
 # Passing resource ownership and the withdrawers
 ```c++
