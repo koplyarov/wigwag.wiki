@@ -10,4 +10,5 @@
   * [[The external state and the populators|TutorialIntermediate#the-external-state-and-the-populators]]
 * [[Advanced|TutorialAdvanced]]
   * [[Signal policies|TutorialAdvanced#signal-policies]]
+  * [[Signal constructors|TutorialAdvanced#signal-constructors]]
   * [[Passing resource ownership and the withdrawers|TutorialAdvanced#passing-resource-ownership-and-the-withdrawers]]
