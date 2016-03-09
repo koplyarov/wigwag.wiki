@@ -11,9 +11,7 @@ Signal class has six policies to configure:
 * [[Exception handling|exception_handling]]
 * [[Threading|threading]]
 * [[State populating|state_populating]]
-* [[Handlers stack container|handlers_stack_container]]
 * [[Life assurance|life_assurance]]
-* [[Impl storage|impl_storage]]
 
 You may get more detailed information at the [[reference|Reference#signal-policies]] page.  
 
