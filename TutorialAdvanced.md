@@ -117,13 +117,13 @@ The default [[signal]] specialization has only one policy that may accept constr
 
 However, you may use the policies that may require some parameters to be initialized (e.g. [[shared_mutex|threading#shared_mutex]] that needs a shared_ptr to the mutex). In this case you should use one of these signal constructors.
 
-For example, if you want to share a single mutex between several signals, and at the same time you need populators, you should write something like this:
+For example, if you want to share a single mutex between several signals, and at the same time you need populators, you would write something like this:
 ```c++
 class MediaScanner
 {
 private:
 	MediaScannerState              _state;
-        std::vector<MediaPtr>          _media;
+	std::vector<MediaPtr>          _media;
 	std::shared_ptr<std::mutex>    _mutex;
 	// ...
 
@@ -142,7 +142,7 @@ public:
 };
 ```
 
-Here you invoke the signal constructor with two arguments, and the signal forwards them to ([[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]) pair because both [[lock_primitive|threading#lock_primitive]] has a constructor that accepts the std::shared_ptr<std::mutex> type, and [[handler_processor|state_populating#handler_processor]] has a constructor that accepts the std::function<void(const HandlerType_&)> type.
+Here you invoke the signal constructor with two arguments, and the signal forwards them to ([[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]) pair because [[lock_primitive|threading#lock_primitive]] has a constructor that accepts the std::shared_ptr<<std::mutex>> type, and [[handler_processor|state_populating#handler_processor]] has a constructor that accepts the std::function&lt;void(const HandlerType_&amp;)&gt; type.
 
 # Passing resource ownership and the withdrawers
 ```c++
