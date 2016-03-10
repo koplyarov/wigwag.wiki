@@ -8,6 +8,7 @@
   * [[Connecting from another thread|TutorialIntermediate#connecting-from-another-thread]]
   * [[Guarding an external state with a signal mutex|TutorialIntermediate#guarding-an-external-state-with-a-signal-mutex]]
   * [[The external state and the populators|TutorialIntermediate#the-external-state-and-the-populators]]
+  * [[Async handlers and task_executors|TutorialIntermediate#async-handlers-and-task_executors]]
 * [[Advanced|TutorialAdvanced]]
   * [[Signal policies|TutorialAdvanced#signal-policies]]
   * [[Signal constructors|TutorialAdvanced#signal-constructors]]
