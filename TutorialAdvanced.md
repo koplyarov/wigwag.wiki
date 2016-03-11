@@ -3,6 +3,7 @@
 # Table of contents
 * [Template policies](#template-policies)
 * [Signal constructors](#signal-constructors)
+* [Signal connectors](#signal-connectors)
 * [Passing resource ownership and the withdrawers](#passing-resource-ownership-and-the-withdrawers)
 
 # Template policies
@@ -154,6 +155,48 @@ public:
 ```
 
 Here you invoke the signal constructor with two arguments, and the signal forwards them to ([[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]) pair because [[lock_primitive|threading#lock_primitive]] has a constructor that accepts the std::shared_ptr<<std::mutex>> type, and [[handler_processor|state_populating#handler_processor]] has a constructor that accepts the std::function&lt;void(const HandlerType_&amp;)&gt; type.
+
+# Signal connectors
+Since a signal in your particular class may use totally different policies (e.g. share a mutex between several signals) and also have a non-default constructor, it's usually a bad idea to expose specific signal instantiations in abstract classes aka interfaces.
+
+Interface should only have something that allows connecting a handler, not the implementation details. This entity is called [[signal_connector]].
+
+You should define a signal_connector getter in your interface, move the signal member to private in the subclass, and return [[signal::connector()|signal#connector]] from the getter implementation.
+
+```c++
+enum class VideoDecoderState { NotInitialized, DecodingOk, DecodingError };
+
+struct IVideoDecoder
+{
+	virtual ~IVideoDecoder() { }
+	virtual wigwag::signal_connector<void(VideoDecoderState)> OnStateChanged() const = 0;
+
+	// ...
+};
+
+class FfmpegVideoDecoder : public IVideoDecoder
+{
+private:
+	std::shared_ptr<std::mutex>    _mutex;
+	// ...
+
+	wigwag::signal<void(VideoDecoderState),
+		wigwag::exception_handling::default_,
+		wigwag::threading::shared_mutex>    _onStateChanged;
+
+public:
+	virtual wigwag::signal_connector<void(VideoDecoderState)> OnStateChanged() const
+	{ return _onStateChanged.connector(); }
+
+	// ...
+};
+```
+
+The only thing that changes in the client code is that you have to invoke a getter to obtain the signal_connector object, so you should write the additional parentheses.
+```c++
+IVideoDecoderPtr vdec = //...
+token t = vdec->OnStateChanged().connect(/*...*/);
+```
 
 # Passing resource ownership and the withdrawers
 ```c++
