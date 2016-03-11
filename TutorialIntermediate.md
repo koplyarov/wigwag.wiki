@@ -5,6 +5,9 @@
 * [Guarding an external state with a signal mutex](#guarding-an-external-state-with-a-signal-mutex)
 * [The external state and the populators](#the-external-state-and-the-populators)
 * [Async handlers and task_executors](#async-handlers-and-task_executors)
+* [Listenable and listeners](#listenable-and-listeners)
+* [Signal connectors](#signal-connectors)
+* [Signal and handler attributes](#signal-and-handler-attributes)
 
 # Connecting from another thread
 The default specialization of signal template is thread-safe.  
@@ -277,3 +280,9 @@ private:
 Here, when a MediaScanner invokes the OnStateChanged signal from its own thread, the MediaScannerStateLabel::StateChangedHandler is executed in the uiThread task_executor.
 
 [[task_executor]] is an abstract class. You may use [[thread_task_executor]] and [[threadless_task_executor]] subclasses from the wigwag library, or implement your own (e.g. a wrapper for a similar entity in you project).
+
+# Listenable and listeners
+
+# Signal connectors
+
+# Signal and handler attributes
