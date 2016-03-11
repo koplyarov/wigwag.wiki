@@ -1,25 +1,25 @@
 [[Back to home|Home]]
 
-# signals
+# Signal and listenable
 - [[handler_attributes]]
 - [[listenable]]
 - [[signal]]
 - [[signal_attributes]]
 - [[signal_connector]]
 
-# task executors
+# Task executors
 - [[task_executor]]
 - [[thread_task_executor]]
 - [[threadless_task_executor]]
 
-# life control
+# Life control
 - [[life_token]]
   - [[life_token::checker|life_token#checker]]
   - [[life_token::execution_guard|life_token#execution_guard]]
 - [[token]]
 - [[token_pool]]
 
-# policies
+# Template policies
 - [[exception_handling]]
   - [[none|exception_handling#none]] (default)
   - [[print_to_stderr|exception_handling#print_to_stderr]]
