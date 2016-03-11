@@ -6,7 +6,6 @@
 * [The external state and the populators](#the-external-state-and-the-populators)
 * [Async handlers and task_executors](#async-handlers-and-task_executors)
 * [Listenable and listeners](#listenable-and-listeners)
-* [Signal connectors](#signal-connectors)
 * [Signal and handler attributes](#signal-and-handler-attributes)
 
 # Connecting from another thread
@@ -418,6 +417,17 @@ public:
 };
 ```
 
-# Signal connectors
-
 # Signal and handler attributes
+You can also adjust some behavior of signals and handler by setting [[signal_attributes]] and [[handler_attributes]] flags.
+
+## signal_attributes
+If you want to forbid connecting synchronous handlers because they might block the signalling thread for a long time, you should pass the [[signal_attributes::connect_async_only|signal_attributes#connect_async_only]] value to the [[appropriate signal constructor|signal#variadic-arguments-constructor-with-signal_attributes]]:
+```c++
+signal<void()> s(signal_attributes::connect_async_only);
+```
+
+## handler_attributes
+You may use handler attributes to suppress populator for this particular handler. This may be useful in UI code, when you want to show notifications for all new events (removable storage inserted, etc) but do not want to do that for the populated ones (10 more storages that were already there when your application started). To do that, pass the [[handler_attributes::suppress_populator|handler_attributes#suppress_populator]] value to the [[signal::connect|signal#connect]] method.
+```c++
+token t = s.connect(&HandlerFunc, handler_attributes::suppress_populator);
+```
