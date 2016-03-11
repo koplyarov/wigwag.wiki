@@ -282,6 +282,132 @@ Here, when a MediaScanner invokes the OnStateChanged signal from its own thread,
 [[task_executor]] is an abstract class. You may use [[thread_task_executor]] and [[threadless_task_executor]] subclasses from the wigwag library, or implement your own (e.g. a wrapper for a similar entity in you project).
 
 # Listenable and listeners
+Along with a [[signal]], wigwag library has a similar [[listenable]] class. Unfortunately, listenables do not support asynchronous handlers, but still may be preferred in the following situations:
+* The state is very complicated and its modifications are hard to express via a single function
+* You want emphasize the passing of ownership by using more explicit AddListener semantics instead of signal::connect
+
+## Complicated state
+```c++
+enum class CollectionOp { ItemAdded, ItemRemoved };
+
+template < typename T_ >
+class ObservableSet
+{
+private:
+	std::set<T_>    _set;
+
+public:
+	ObservableSet()
+		: OnChanged([&](const typename decltype(OnChanged)::handler_type& h) { for (auto&& e : _set) h(CollectionOp::ItemAdded, e); })
+	{ }
+
+	wigwag::signal<void(CollectionOp, const T_&)>    OnChanged;
+
+	void Add(const T_& obj)
+	{
+		std::lock_guard<std::recursive_mutex> l(OnChanged.lock_primitive());
+		auto it = _set.find(obj);
+		if (it != _set.end())
+		{
+			OnChanged(CollectionOp::ItemAdded, *it);
+			_set.erase(it);
+		}
+		OnChanged(CollectionOp::ItemAdded, obj);
+		_set.insert(obj);
+	}
+
+	// ...
+};
+
+template < typename T_ >
+void SetChangedHandler(CollectionOp op, const T_& val)
+{
+	switch (op)
+	{
+	case CollectionOp::ItemAdded:     std::cout << "Item added: " << val << std::endl; break;
+	case CollectionOp::ItemRemoved:   std::cout << "Item removed: " << val << std::endl; break;
+	}
+}
+```
+
+```c++
+template < typename T_ >
+struct IObservableSetListener
+{
+	virtual ~IObservableSetListener() { }
+	virtual void ItemAdded(const T& obj) = 0;
+	virtual void ItemRemoved(const T& obj) = 0;
+};
+
+template < typename T_ >
+using IObservableSetListenerPtr = std::shared_ptr<IObservableSetListener<T_>>;
+
+template < typename T_ >
+class ObservableSet
+{
+private:
+	std::set<T_>                                         _set;
+	wigwag::listenable<IObservableSetListenerPtr<T_>>    _listenable;
+
+public:
+	ObservableSet()
+		: _listenable([&](const IObservableSetListenerPtr<T_>& l) { for (auto&& e : _set) l->ItemAdded(e); })
+	{ }
+
+	void Add(const T_& obj)
+	{
+		std::lock_guard<std::recursive_mutex> l(_listenable.lock_primitive());
+		auto it = _set.find(obj);
+		if (it != _set.end())
+		{
+			_listenable.invoke([&](const IObservableSetListenerPtr<T_>& l) { l->ItemRemoved(*it); });
+			_set.erase(it);
+		}
+		_listenable.invoke([&](const IObservableSetListenerPtr<T_>& l) { l->ItemAdded(obj); });
+		_set.insert(obj);
+	}
+
+	// ...
+};
+
+template < typename T_ >
+struct SetChangedHandler : public IObservableSetListener<T_>
+{
+	void ItemAdded(const T_& obj) { std::cout << "Item added: " << val << std::endl; }
+	void ItemRemoved(const T_& obj) { std::cout << "Item removed: " << val << std::endl; }
+};
+```
+
+## Passing of the ownership
+Here's a simple Logger implementation that uses [[listenable]] for managing its sinks:
+```c++
+struct ILoggerSink
+{
+	virtual ~ILoggerSink() { }
+	virtual Log(LogLevel logLevel, const LoggerMessage& msg) = 0;
+};
+using ILoggerSinkPtr = std::shared_ptr<ILoggerSink>;
+
+class Logger
+{
+private:
+	static wigwag::listenable<ILoggerSinkPtr>    s_sinks;
+	static std::atomic<LogLevel>                 s_logLevel { LogLevel::Info };
+
+public:
+	static void SetLogLevel(LogLevel logLevel)
+	{ s_logLevel = logLevel; }
+
+	static wigwag::token RegisterSink(const ILoggerSinkPtr& sink)
+	{ s_sinks.connect(sink); }
+
+	static void Log(LogLevel logLevel, const std::string& msg)
+	{
+		if (logLevel > s_logLevel)
+			s_sinks.invoke([&](const ILoggerSinkPtr& s) { s->Log(logLevel, msg); });
+	}
+};
+```
 
 # Signal connectors
 
