@@ -287,6 +287,11 @@ Along with a [[signal]], wigwag library has a similar [[listenable]] class. Unfo
 * You want emphasize the passing of ownership by using more explicit AddListener semantics instead of signal::connect
 
 ## Complicated state
+Here you can see two identical versions of ObservableSet, that use [[signal]] and [[listenable]] accordingly to notify the client code about the set modifications. If you don't need asynchronous handlers, you may choose any approach that you like.
+
+You should note that the signal version requres a CollectionOp enum and a switch in any handler, and the listenable version has slightly different invokation syntax.
+
+### signal version
 ```c++
 enum class CollectionOp { ItemAdded, ItemRemoved };
 
@@ -330,6 +335,7 @@ void SetChangedHandler(CollectionOp op, const T_& val)
 }
 ```
 
+### listenable version
 ```c++
 template < typename T_ >
 struct IObservableSetListener
@@ -353,6 +359,9 @@ public:
 	ObservableSet()
 		: _listenable([&](const IObservableSetListenerPtr<T_>& l) { for (auto&& e : _set) l->ItemAdded(e); })
 	{ }
+
+	wigwag::token AddListener(const IObservableSetListenerPtr<T_>& l)
+	{ _listenable.connect(l); }
 
 	void Add(const T_& obj)
 	{
@@ -378,7 +387,7 @@ struct SetChangedHandler : public IObservableSetListener<T_>
 };
 ```
 
-## Passing of the ownership
+## More explicit passing of the ownership
 Here's a simple Logger implementation that uses [[listenable]] for managing its sinks:
 ```c++
 struct ILoggerSink
