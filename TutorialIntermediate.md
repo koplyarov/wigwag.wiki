@@ -4,6 +4,7 @@
 * [Connecting from another thread](#connecting-from-another-thread)
 * [Guarding an external state with a signal mutex](#guarding-an-external-state-with-a-signal-mutex)
 * [The external state and the populators](#the-external-state-and-the-populators)
+* [Async handlers and task_executors](#async-handlers-and-task_executors)
 
 # Connecting from another thread
 The default specialization of signal template is thread-safe.  
@@ -239,3 +240,40 @@ StupidTimer()
 ```
 
 **Please note:** populators are about connecting to a signal, not invoking it, so you still have to lock the mutex when you modify the associated state and invoke a signal!
+
+# Async handlers and task_executors
+Sometimes you want signal handler to be executed not in the same thread where the signal is invoked. A good example is a UI component connecting to some core subsystem.
+
+To connect an asynchronous handler, you should use [[signal::connect|signal#connect]] method with a [[task_executor]] parameter:
+```c++
+class MediaScannerStateLabel : public UiLabel
+{
+private:
+	wigwag::token    _token;
+
+public:
+	MediaScannerStateLabel(const std::shared_ptr<wigwag::task_executor>& uiThread, const MediaScannerPtr& scanner)
+	{ _token = scanner->OnStateChanged.connect(uiThread, [&](MediaScannerState s) { this->StateChangedHandler(s); }); }
+
+	~MediaScannerStateLabel()
+	{ _token.reset(); }
+
+private:
+	void StateChangedHandler(MediaScannerState s)
+	{
+		switch (s)
+		{
+		case MediaScannerState::Scanning:
+			SetText("Scanning...");
+			break;
+		case MediaScannerState::Idle:
+		default:
+			SetText("");
+			break;
+		}
+	}
+};
+```
+Here, when a MediaScanner invokes the OnStateChanged signal from its own thread, the MediaScannerStateLabel::StateChangedHandler is executed in the uiThread task_executor.
+
+[[task_executor]] is an abstract class. You may use [[thread_task_executor]] and [[threadless_task_executor]] subclasses from the wigwag library, or implement your own (e.g. a wrapper for a similar entity in you project).
