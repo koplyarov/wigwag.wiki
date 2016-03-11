@@ -1,20 +1,31 @@
 [[Back to tutorial|Tutorial]]
 
 # Table of contents
-* [Signal policies](#signal-policies)
+* [Template policies](#template-policies)
 * [Signal constructors](#signal-constructors)
 * [Passing resource ownership and the withdrawers](#passing-resource-ownership-and-the-withdrawers)
 
-# Signal policies
-The wigwag signals are highly customizable due to the use of policy-based design.
+# Template policies
+Some wigwag clases are highly customizable due to the use of policy-based design:
+* [[signal]]
+* [[listenable]]
+* [[threadless_task_executor]]
+* [[thread_task_executor]]
 
-Signal class has four policies to configure:
+You may get detailed information about the policies and their implementations at the [[reference|Reference#template-policies]] page.  
+
+## [[signal]] and [[listenable]] policies
 * [[Exception handling|exception_handling]]
 * [[Threading|threading]]
 * [[State populating|state_populating]]
 * [[Life assurance|life_assurance]]
 
-You may get more detailed information at the [[reference|Reference#signal-policies]] page.  
+## [[threadless_task_executor]] policies
+* [[Exception handling|exception_handling]]
+* [[Threading|threading]]
+
+## [[thread_task_executor]] policies
+* [[Exception handling|exception_handling]]
 
 ## Using a non-default policy implementation
 Often, you may find a more suitable implementation for some policy. A good example is [[exception handling|exception_handling]]. The default policy does not catch any exceptions, so an error in one handler may prevent other from being invoked. It's much better to catch exceptions and log them. [[print_to_stderr|exception_handling#print_to_stderr]] implementation fits you perfectly if you use std::exception subclasses only and the stderr logging is OK for you.
