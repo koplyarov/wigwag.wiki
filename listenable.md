@@ -1,5 +1,8 @@
 [[Back to reference|Reference]]
 
+An alternative notification mechanism. The important difference between [[signal]] and listenable is that listenable does not support the asynchronous handlers. As for the rest, which one to use depends on your personal preferences.  
+[[Here|TutorialIntermediate#listenable-and-listeners]] is the tutorial section.
+
 ```c++
 template <
 		typename ListenerType_,
@@ -46,10 +49,10 @@ public:
 template < typename... Args_ >
 listenable(Args_&&... args);
 ```
-Forwards the arguments to ...
+Forwards the arguments to the policies' internals You can read more in the [[tutorial|TutorialAdvanced#signal-constructors]].
 
 **Arguments:**
-* _args..._ - forwarded to ...
+* _args..._ - forwarded to the policies' internals
 
 ## copy constructor
 ```c++
@@ -64,10 +67,10 @@ token connect(const ListenerType_& listener, handler_attributes attributes = han
 ```
 Connects a listener to a listenable.
 
-**Thread safety:** This is a thread-safe method as long as the [[threading|threading]] policy assures that.
+**Thread safety:** This is a thread-safe method for the default listenable version. If you use custom policies, it is thread-safe as long as the [[threading|threading]] policy assures that.
 
 **Arguments:**
-* _listener_ - an listener_type object to be connected to a listenable
+* _listener_ - a listener_type object to be connected to a listenable
 * _attributes_ - [[handler_attributes]] enum flags
 
 **Return value:** a RAII [[token|token]] object that manages the connection to a listenable.
@@ -76,7 +79,7 @@ Connects a listener to a listenable.
 ```c++
 auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 ```
-**Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's get_primitive() method.
+**Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's [[lock_primitive::get_primitive()|threading#get_primitive]] method.
 
 ## invoke
 ```c++
@@ -84,12 +87,12 @@ template < typename InvokeListenerFunc_ >
 void invoke(const InvokeListenerFunc_& invoke_listener_func);
 ```
 Invokes the listenable.  
-Please note that in general case you should lock the listenable lock primitive in the code that calls this method. You can get more information [[here]].
+Please note that in general case you should lock the listenable's [lock primitive](#lock_primitive) in the code that calls this method. You can get more information [[here|TutorialIntermediate#guarding-an-external-state-with-a-signal-mutex]].
 
-**Thread safety:** This MAY OR MAY NOT BE a thread-safe method depending on the [[threading|threading]] policy.
+**Thread safety:** This is a thread-safe method for the default listenable version. If you use custom policies, it MAY OR MAY NOT BE a thread-safe method even with a thread-safe [[threading|threading]] policy (e.g. with all policies that use a non-recursive mutex)!
 
 **Arguments:**
-* _invoke_listener_func_ - a function object of a signature _void(const listener_type&)_ that is invoke for each connected listener
+* _invoke_listener_func_ - a function object of a signature _void(const listener_type&)_ that is invoked for each connected listener
 
 # Operators
 <a name="assignment-operator"/>
