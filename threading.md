@@ -55,7 +55,7 @@ struct my_threading
 	class lock_primitive
 	{
 	public:
-		void get_primitive() const { /*...*/ }
+		unspecified_type get_primitive() const { /*...*/ }
 
 		void lock_nonrecursive() const { /*...*/ }
 		void unlock_nonrecursive() const { /*...*/ }
@@ -75,7 +75,7 @@ A lock_primitive object is stored inside a signal.
 ## Required methods in lock_primitive nested class
 ### get_primitive
 ```c++
-unspecified_type& get_primitive() const;
+unspecified_type get_primitive() const;
 ```
 
 A getter for the lock primitive. This is the method that is used in [[signal::lock_primitive()|signal#lock_primitive]].
