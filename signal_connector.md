@@ -1,5 +1,8 @@
 [[Back to reference|Reference]]
 
+A class that hides the signal implementation details. Very useful for public interfaces.  
+[[Here|TutorialAdvanced#signal-connectors]] is the tutorial section.
+
 ```c++
 template < typename Signature_ >
 class signal_connector
