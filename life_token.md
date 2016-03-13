@@ -1,5 +1,8 @@
 [[Back to reference|Reference]]
 
+A class that controls marking callbacks as "dead", and waiting for their completion if they are being invoked at the moment of life_token destruction. Used for proper disconnecting from signals in wigwag library.  
+You can also use it in your code for any callback-like entities (e.g. listeners or setTimer/setTimeout callbacks).
+
 ```c++
 class life_token
 {
@@ -13,6 +16,7 @@ public:
 	class execution_guard
 	{
 	public:
+		execution_guard(const life_token& token);
 		execution_guard(const life_token::checker& checker);
 		~execution_guard();
 
@@ -30,9 +34,6 @@ public:
 	life_token& operator = (const life_token&) = delete;
 };
 ```
-
-A class that controls marking callbacks as "dead", and waiting for their completion if they are being invoked at the moment of life_token destruction. Used for proper disconnecting from signals in wigwag library.  
-You can also use it in your code for any callback-like entities (e.g. listeners or setTimer/setTimeout callbacks).
 
 # Table of contents
 * [Nested types](#nested-types)
@@ -64,6 +65,7 @@ The checker object refers to a certain [[life_token]] and allows a programmer to
 class life_token::execution_guard
 {
 public:
+	execution_guard(const life_token& token);
 	execution_guard(const life_token::checker& checker);
 	~execution_guard();
 
