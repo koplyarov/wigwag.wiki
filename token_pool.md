@@ -1,5 +1,8 @@
 [[Back to reference|Reference]]
 
+A helper class for managing multiple [[tokens|token]].  
+[[Here|TutorialBasic#token_pool]] is the tutorial section.
+
 ```c++
 class token_pool
 {
@@ -12,8 +15,6 @@ public:
 	void release();
 };
 ```
-
-A helper class for managing multiple [[tokens|token]];
 
 # Table of contents
 * [Constructors and destructors](#constructors-and-destructors)
