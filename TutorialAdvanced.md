@@ -202,6 +202,8 @@ token t = vdec->OnStateChanged().connect(/*...*/);
 ```
 
 # Passing resource ownership and the withdrawers
+Sometimes you may want to grant some limited resource ownership via [[signals|signal]] or [[listenables|listenable]].
+
 ```c++
 class Resource;
 using ResourcePtr = std::shared_ptr<Resource>;
@@ -233,7 +235,6 @@ public:
 
 	~ResourceUser()
 	{
-		// But we have a race condition here
 		_token.reset();
 		ResourceHandler(nullptr);
 	}
@@ -250,32 +251,25 @@ private:
 };
 ```
 
-Race here
+Here you have a race condition similar to the one we solved with the [[populators|TutorialIntermediate#the-external-state-and-the-populators]].
 ```c++
 ~ResourceUser()
 {
 	_token.reset();
+	// If the ResourceRequestSession tries to withdraw the resource between these two lines, it doesn't wait until we actually stop using it
 	ResourceHandler(nullptr);
 }
 ```
-
-and race there
 ```c++
 ~ResourceUser()
 {
 	ResourceHandler(nullptr);
+	// If a resource ownership is granted between these two lines, we will not even release it
 	_token.reset();
 }
 ```
 
-Withdrawer
-```c++
-~ResourceUser()
-{
-	_token.reset();
-}
-```
-
+The solution is also very similar to the populators: the user-defined function that is invoked when a handler is being disconected: _the withdrawer_.
 ```c++
 using populator_and_withdrawer = wigwag::state_populating::populator_and_withdrawer; 
 
@@ -304,4 +298,12 @@ public:
 
 	// ...
 };
+```
+
+By invoking the [[token::reset|token#reset]] method you disconnect from a signal and release the resource ownership atomically.
+```c++
+~ResourceUser()
+{
+	_token.reset(); // No more race condition
+}
 ```
