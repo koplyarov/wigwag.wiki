@@ -98,6 +98,7 @@ void reset();
 Resets a token object if it hasn't been reset before.  
 Releases the associated resource (e.g. signal connection).
 
+**Thread safety:** This is NOT a thread-safe method. If you assign to a token from one thread, and reset it from another, you should guard the token with a mutex or something else.
 
 # Operators
 <a name="assignment-operator"/>
@@ -114,3 +115,5 @@ The copy assignment operator is prohibited
 
 _(2)_  
 The move assignment operator resets the token object, and then moves the resource ownership from another one
+
+**Thread safety:** (2) is NOT a thread-safe method. If you assign to a token from different threads, you should guard the token with a mutex or something else.
