@@ -125,7 +125,21 @@ tick 3
 
 # The external state and the populators
 The previous code snippet has an important design flaw:  
-* There is a race condition between connecting to a signal and obtaining the initial object state. You have to lock the mutex in the code that connects a handler to get rid of that race condition.
+* There is a race condition between connecting to a signal and obtaining the initial object state.
+```c++
+wigwag::token t = timer.OnTick.connect([] (int n) { std::cout << "tick " << n << std::endl; });
+// If a StupidTimer ticks before the following line, we process the new _tickCount value twice
+std::cout << "ticks before connect: " << timer.GetTickCount() << std::end;
+```
+```c++
+std::cout << "ticks before connect: " << timer.GetTickCount() << std::end;
+// If a StupidTimer ticks before we connect to a signal, we skip that _tickCount value
+wigwag::token t = timer.OnTick.connect([] (int n) { std::cout << "tick " << n << std::endl; });
+```
+
+This may not look dangerous in this particular example. But when the state is [[more complicated|Rationale#the-problem]] than an integer *_tickCount* value, this becomes really dangerous.
+
+The naive solution here is to lock the mutex in the code that connects a handler.
 ```c++
 {
 	StupidTimer timer;
