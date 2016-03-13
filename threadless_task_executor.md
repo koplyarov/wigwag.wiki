@@ -1,5 +1,7 @@
 [[Back to reference|Reference]]
 
+A [[task_executor]] with a public method that processes its task queue.
+
 ```c++
 template < typename ExceptionHandlingPolicy_ = exception_handling::default_, typename ThreadingPolicy_ = threading::default_ >
 class basic_threadless_task_executor : public task_executor
