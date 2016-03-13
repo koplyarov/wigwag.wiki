@@ -1,5 +1,7 @@
 [[Back to reference|Reference]]
 
+The attributes of a signal/listenable handler. See [[signal::connect|signal#connect]], [[listenable::connect|listenable#connect]].
+
 ```c++
 enum class handler_attributes : uint8_t
 {
