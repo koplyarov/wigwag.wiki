@@ -1,6 +1,6 @@
 [[Back to reference|Reference]]
 
-A RAII class for managing generic resource ownership. Used for holding signal connections in wigwag library. You can also use it in your code for managing various listeners (e.g. logger sinks) registration/unregistration.  
+A RAII class for managing generic resource ownership. Used for holding signal/listenable connections in wigwag library. You can also use it in your code for managing various listeners (e.g. [[logger sinks|TutorialIntermediate#more-explicit-passing-of-the-ownership]]) registration/unregistration.  
 [[Here|TutorialBasic#hello-world]] is the tutorial section. :)
 
 ```c++
