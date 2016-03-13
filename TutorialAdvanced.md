@@ -29,7 +29,7 @@ You may get detailed information about the policies and their implementations at
 * [[Exception handling|exception_handling]]
 
 ## Using a non-default policy implementation
-Often, you may find a more suitable implementation for some policy. A good example is [[exception handling|exception_handling]]. The default policy does not catch any exceptions, so an error in one handler may prevent other from being invoked. It's much better to catch exceptions and log them. [[print_to_stderr|exception_handling#print_to_stderr]] implementation fits you perfectly if you use std::exception subclasses only and the stderr logging is OK for you.
+Often, you may find a more suitable implementation for some policy. A good example is [[exception handling|exception_handling]]. The default policy does not catch any exceptions, so an error in one handler may prevent other from being invoked. It's much better to catch exceptions and log them. [[print_to_stderr|exception_handling#print_to_stderr]] implementation fits you perfectly if you use only std::exception subclasses and the stderr logging is OK for you.
 ```c++
 signal<void(), exception_handling::print_to_stderr> s;
 token_pool tokens;
@@ -41,7 +41,7 @@ s();
 
 Output:
 ```
-std::exception in signal handler: test exception
+Uncaught std::exception: test exception
 ```
 
 ## Developing your own policy implementation
@@ -110,19 +110,22 @@ public:
 ```
 
 # Signal constructors
-Signal constructors have some [[variadic arguments|signal#variadic-arguments-constructor]], which are forwarded to the policies' internals if they have a constructor that accepts the passed type:
+Signal constructors have some [[variadic arguments|signal#variadic-arguments-constructor]], which are forwarded to the policies' internals if they have constructors that accept the passed types:
 
 **Single argument version:**
+If you pass a single argument to a signal constructor, it is passed to one of these objects.
 * [[exception_handling|exception_handling#how-to-implement-your-own-policy]]
 * [[lock_primitive|threading#lock_primitive]]
 * [[handler_processor|state_populating#handler_processor]]
 
 **Two arguments version:**
+If you pass two arguments to a signal constructor, they are passed to one of these pairs. The first argument is passed to the first object in pair, and the second argument is passed to the second.
 * [[exception_handling|exception_handling#how-to-implement-your-own-policy]], [[lock_primitive|threading#lock_primitive]]
 * [[exception_handling|exception_handling#how-to-implement-your-own-policy]], [[handler_processor|state_populating#handler_processor]]
 * [[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]
 
 **Three arguments version:**
+If you pass three arguments to a signal constructor, they are passed to these three objects correspondingly.
 * [[exception_handling|exception_handling#how-to-implement-your-own-policy]], [[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]
 
 The default [[signal]] specialization has only one policy that may accept constructor arguments: the [[state_populating]]. Thus, you have only one option from all the above: [[handler_processor|state_populating#handler_processor]], which effectively accepts a [[populator|TutorialIntermediate#the-external-state-and-the-populators]] function.
@@ -154,7 +157,7 @@ public:
 };
 ```
 
-Here you invoke the signal constructor with two arguments, and the signal forwards them to ([[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]) pair because [[lock_primitive|threading#lock_primitive]] has a constructor that accepts the std::shared_ptr<<std::mutex>> type, and [[handler_processor|state_populating#handler_processor]] has a constructor that accepts the std::function&lt;void(const HandlerType_&amp;)&gt; type.
+Here you invoke the signal constructor with two arguments, and the signal forwards them to the ([[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]) pair because [[lock_primitive|threading#lock_primitive]] has a constructor that accepts the _std::shared_ptr<<std::mutex>>_ type, and [[handler_processor|state_populating#handler_processor]] has a constructor that accepts the <i>std::function&lt;void(const HandlerType_&amp;)&gt;</i> type.
 
 # Signal connectors
 Since a signal in your particular class may use totally different policies (e.g. share a mutex between several signals) and also have a non-default constructor, it's usually a bad idea to expose specific signal instantiations in abstract classes aka interfaces.
@@ -181,7 +184,7 @@ private:
 	// ...
 
 	wigwag::signal<void(VideoDecoderState),
-		wigwag::exception_handling::default_,
+		wigwag::exception_handling::print_to_stderr,
 		wigwag::threading::shared_mutex>    _onStateChanged;
 
 public:
