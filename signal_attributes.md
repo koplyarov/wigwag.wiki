@@ -1,5 +1,6 @@
 [[Back to reference|Reference]]
 
+The attributes of a signal. See the appropriate [[signal constructor|signal#variadic-arguments-constructor-with-signal_attributes]].
 ```c++
 enum class signal_attributes
 {
