@@ -1,5 +1,8 @@
 [[Back to reference|Reference]]
 
+The signal itself.  
+Most of the [[tutorial|Tutorial]] is dedicated to the signal class. I recommend reading at least [[basic|TutorialBasic]] and [[intermediate|TutorialIntermediate]] parts before writing any code.
+
 ```c++
 template <
 		typename Signature_,
@@ -55,21 +58,21 @@ public:
 template < typename... Args_ >
 signal(Args_&&... args);
 ```
-Forwards the arguments to ...
+Forwards the arguments to the policies' internals You can read more in the [[tutorial|TutorialAdvanced#signal-constructors]].
 
 **Arguments:**
-* _args..._ - forwarded to ...
+* _args..._ - forwarded to the policies' internals
 
 ## variadic arguments constructor with signal_attributes
 ```c++
 template < typename... Args_ >
 signal(signal_attributes attributes, Args_&&... args);
 ```
-Sets the signal attributes, and forwards the remaining arguments to ...
+Sets the signal attributes, and forwards the remaining arguments to the policies' internals You can read more in the [[tutorial|TutorialAdvanced#signal-constructors]].
 
 **Arguments:**
 * _attributes_ - [[signal_attributes]] enum flags
-* _args..._ - forwarded to ...
+* _args..._ - forwarded to the policies' internals
 
 ## copy constructor
 ```c++
@@ -83,6 +86,8 @@ The copy constructor is prohibited
 signal_connector<Signature_> connector() const;
 ```
 Gets the [[signal_connector]] for this signal.
+
+**Thread safety:** This is a thread-safe method.
 
 **Return value:** a [[signal_connector]] object.
 
@@ -100,7 +105,7 @@ token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& 
 _(1)_ connects a synchronous handler to a signal.  
 _(2)_ connects an asynchronous handler to a signal.
 
-**Thread safety:** This is a thread-safe method as long as the [[threading|threading]] policy assures that.
+**Thread safety:** This is a thread-safe method for the default signal version. If you use custom policies, it is thread-safe as long as the [[threading|threading]] policy assures that.
 
 **Arguments:**
 * _worker_ - a [[task_executor]] that should be used to invoke the handler
@@ -113,7 +118,7 @@ _(2)_ connects an asynchronous handler to a signal.
 ```c++
 auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 ```
-**Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's get_primitive() method.
+**Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's [[lock_primitive::get_primitive()|threading#get_primitive]] method.
 
 # Operators
 <a name="function-call-operator"/>
@@ -123,9 +128,9 @@ template < typename... Args_ >
 void operator() (Args_&&... args) const;
 ```
 Invokes the signal.  
-Please note that in general case you should lock the signal lock primitive in the code that calls this method. You can get more information [[here]].
+Please note that in general case you should lock the signal's [lock primitive](#lock_primitive) in the code that calls this method. You can get more information [[here|TutorialIntermediate#guarding-an-external-state-with-a-signal-mutex]].
 
-**Thread safety:** This MAY OR MAY NOT BE a thread-safe method depending on the [[threading|threading]] policy.
+**Thread safety:** This is a thread-safe method for the default signal version. If you use custom policies, it MAY OR MAY NOT BE a thread-safe method even with a thread-safe [[threading|threading]] policy (e.g. with all policies that use a non-recursive mutex)!
 
 **Arguments:**
 * _args..._ - forwarded to the connected handlers
