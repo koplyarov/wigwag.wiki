@@ -1,6 +1,7 @@
 [[Back to home|Home]]
 
 # Table of contents
+* [The slides](#the-slides)
 * [Common signals problems](#common-signals-problems)
   * [No way to obtain an associated state](#no-way-to-obtain-an-associated-state)
   * [Nonblocking disconnect method](#nonblocking-disconnect-method)
@@ -10,6 +11,9 @@
   * [Blocking disconnect method](#blocking-disconnect-method)
   * [Safely disconnecting async handlers](#safely-disconnecting-async-handlers)
 * [Code comparison](#code-comparison)
+
+# The slides
+[Here](https://docs.google.com/presentation/d/1onjdLqQImiW_dqwZOVU2qkKlVLXy97M8ku09ncP7pWM/edit?usp=sharing) you can find some slides if you prefer that way of reading. They don't cover the topic as good as this page, but express the main ideas quite well.
 
 # Common signals problems
 Most signal implementations (e.g. boost::signals2 and Qt) have the following design problems:
