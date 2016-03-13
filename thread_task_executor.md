@@ -1,5 +1,7 @@
 [[Back to reference|Reference]]
 
+A [[task_executor]] that processes its task queue in its own thread
+
 ```c++
 template < typename ExceptionHandlingPolicy_ = exception_handling::default_ >
 class basic_thread_task_executor : public task_executor
