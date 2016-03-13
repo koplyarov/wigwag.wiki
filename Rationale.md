@@ -88,7 +88,7 @@ This code actually works, but has some issues:
 The *disconnect* method does not guarantee that the execution flow is out of the signal handler right after disconnecting.
 
 ### The problem
-Let’s implement a simple MediaScanner class
+Let’s implement a simple _MediaScanner_ class
 ```c++
 class MediaScanner
 {
@@ -117,7 +117,7 @@ But if the handler is being executed from another thread, the disconnect method 
 ### Common solution
 Boost suggests using the *slot_type::track_foreign* method (*slot_type::track* if you use *boost::weak_ptr*). You should pass a *weak_ptr* to some object as a parameter, and the signal handler will be disconnected after the *weak_ptr* expires.
 
-The first problem is that you need a *weak_ptr* to a connected object. The most reasonable way to achieve that is to implement a factory method that creates a *MediaScanner* object, properly connects it to a signal, and returns a *shared_ptr* to it.
+Now you need a *weak_ptr* to a connected object. The most reasonable way to achieve that is to implement a factory method that creates a *MediaScanner* object, properly connects it to a signal, and returns a *shared_ptr* to it.
 
 ```c++
 class MediaScanner
@@ -151,7 +151,7 @@ private:
 
 Whoa, all this code for nothing but connecting to a single signal?
 
-Again, this works, but has some drawbacks:
+Again, this code works, but has some drawbacks:
 * Damn lot of code that you will copy-paste for each and every signal
 * The initialization of a *MediaScanner* object is split into two parts: signals-related and everything else
 * You are forced to use own the *MediaScanner* object via *shared_ptr*
@@ -190,7 +190,7 @@ public:
 	}
 
 private:
-	void MediaHandler(const MediaPtr& m) // This method is not invoked from the UI thread!
+	void MediaHandler(const MediaPtr& m) // This method is not invoked from the UI thread
 	{
 		_uiThread.post([&]() { this->AppendRow(MediaUiModelRow(m)); });
 	}
@@ -240,7 +240,7 @@ wigwag::token t = storageManager->OnStorageAdded.connect(&StorageHandler);
 ```
 
 ## Blocking disconnect method
-Unlike the boost::signals2 and Qt implementations, wigwag signals have a blocking disconnect method (actually, [[token::reset|token#reset]] or [[token destructor|token#destructor]]. You may be absolutely sure that the handler is not being executed in any threads after you disconnected it, so you may safely destroy anything it has access to.
+Unlike the boost::signals2 and Qt implementations, wigwag signals have a blocking disconnect method (actually, [[token::reset|token#reset]] or [[token destructor|token#destructor]]). You may be absolutely sure that the handler is not being executed in any threads after you disconnected it, so you may safely destroy anything it has access to. Actually, this is a concept similar to the std::thread::join method.
 
 ```c++
 class MediaScanner
@@ -438,47 +438,55 @@ private:
 <a name="boost-async-handler"/>
 **MediaUiModel.hpp**
 ```c++
+// You would probably move this helper to a separate header file, but the remaining code is still crazy
+template < typename Signature_ >
+class AsyncToUiHandlerWrapper
+{
+private:
+	boost::io_service&          _uiThread;
+	std::function<Signature_>   _realHandler;
+	bool                        _released;
+	mutable std::mutex          _mutex;
+
+public:
+	AsyncToUiHandlerWrapper(boost::io_service& uiThread, std::function<Signature_> realHandler)
+		: _uiThread(uiThread), _realHandler(realHandler), _released(false)
+	{ }
+
+	void Release()
+	{
+		std::lock_guard<std::mutex> l(_mutex);
+		_released = true;
+	}
+
+	template < typename... Args_ >
+	static void AsyncHandler(const std::weak_ptr<AsyncToUiHandlerWrapper>& selfWeak, Args_&&... args)
+	{
+		auto self = selfWeak.lock();
+
+		std::lock_guard<std::mutex> l(self->_mutex);
+		if (!self->_released) // The AsyncToUiHandlerWrapper hasn't been released, thus _uiThread still references an alive object
+			self->_uiThread.post(std::bind(&AsyncToUiHandlerWrapper::UiThreadHandler<Args_&...>, selfWeak, std::forward<Args_>(args)...)));
+	}
+
+private:
+	template < typename... Args_ >
+	static void UiThreadHandler(const std::weak_ptr<AsyncToUiHandlerWrapper>& selfWeak, Args_&&... args)
+	{
+		auto self = selfWeak.lock();
+		if (!self)
+			return;
+
+		if (!self->_released) // The AsyncToUiHandlerWrapper hasn't been released, thus _realHandler still references alive UI objects
+			self->_realHandler(std::forward<Args_>(args)...);
+	}
+};
+
+
 class MediaUiModel : public UiModel<MediaUiModelRow>
 {
 private:
-	class AsyncMediaHandler
-	{
-	private:
-		boost::io_service&    _uiThread;
-		MediaUiModel*         _inst;
-		mutable std::mutex    _mutex;
-
-	public:
-		AsyncMediaHandler(boost::io_service& uiThread, MediaUiModel* inst)
-			: _uiThread(uiThread), _inst(inst)
-		{ }
-
-		void Release()
-		{
-			std::lock_guard<std::mutex> l(_mutex);
-			_inst = nullptr;
-		}
-
-		static void MediaHandler(const std::weak_ptr<AsyncMediaHandler>& selfWeak, const MediaPtr& m)
-		{
-			auto self = selfWeak.lock();
-
-			std::lock_guard<std::mutex> l(self->_mutex);
-			if (self->_inst) // The AsyncMediaHandler hasn't been released, thus _uiThread still references an alive object
-				self->_uiThread.post(std::bind(&AsyncMediaHandler::UiThreadHandler, selfWeak, m));
-		}
-
-	private:
-		static void UiThreadHandler(const std::weak_ptr<AsyncMediaHandler>& selfWeak, const MediaPtr& m)
-		{
-			auto self = selfWeak.lock();
-			if (!self)
-				return;
-
-			if (self->_inst) // The AsyncMediaHandler hasn't been released, thus _inst still references an alive object
-				self->_inst->AppendRow(MediaUiModelRow(m));
-		}
-	};
+	using AsyncMediaHandler = AsyncToUiHandlerWrapper<void(const MediaPtr&)>;
 
 private:
 	std::shared_ptr<AsyncMediaHandler>    _asyncHandler;
@@ -488,17 +496,17 @@ public:
 	{
 		try
 		{
-			_asyncHandler = std::make_shared<AsyncMediaHandler>(std::ref(uiThread), this);
+			_asyncHandler = std::make_shared<AsyncMediaHandler>(std::ref(uiThread), [&](const MediaPtr& m) { this->AppendRow(MediaUiModelRow(m)); });
 
 			std::lock_guard<std::recursive_mutex> l(scanner.GetMutex());
 
 			boost::signals2::signal<void(const MediaPtr&)>::slot_type
-				slot(std::bind(&AsyncMediaHandler::MediaHandler, std::weak_ptr<AsyncMediaHandler>(_asyncHandler), std::placeholders::_1));
+				slot(std::bind(&AsyncMediaHandler::AsyncHandler<const MediaPtr&>, std::weak_ptr<AsyncMediaHandler>(_asyncHandler), std::placeholders::_1));
 			slot.track_foreign(_asyncHandler);
 			scanner.OnMediaFound.connect(slot);
 
 			for (auto&& m : scanner.GetMedia())
-				AppendRow(MediaUiModelRow(m))
+				AppendRow(MediaUiModelRow(m));
 		}
 		catch (...)
 		{
