@@ -1,5 +1,7 @@
 [[Back to reference|Reference]]
 
+A policy that defines how the signal/listenable handlers life control is being performed. This topic is only covered at the [[Rationale]] page, exactly [[here|Rationale#nonblocking-disconnect-method]] and [[here|Rationale#blocking-disconnect-method]].
+
 ```c++
 namespace life_assurance
 {
