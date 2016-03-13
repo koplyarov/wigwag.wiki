@@ -1,5 +1,7 @@
 [[Back to reference|Reference]]
 
+A policy that defines how the exceptions are handled.
+
 ```c++
 namespace exception_handling
 {
