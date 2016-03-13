@@ -1,5 +1,7 @@
 [[Back to reference|Reference]]
 
+A policy that defines the signal/listenable [[lock_primitive|signal#lock_primitive]], its storage and the way it is being locked.
+
 ```c++
 namespace threading
 {
