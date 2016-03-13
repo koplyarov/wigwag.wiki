@@ -1,5 +1,8 @@
 [[Back to reference|Reference]]
 
+An abstract base class that represents a task queue.  
+[[Here|TutorialIntermediate#async-handlers-and-task_executors]] is the tutorial section.
+
 ```c++
 struct task_executor
 {
@@ -9,8 +12,18 @@ struct task_executor
 ```
 
 # Table of contents
+* [Subclasses](#subclasses)
+  * [thread_task_executor](#thread_task_executor)
+  * [threadless_task_executor](#threadless_task_executor)
 * [Methods](#methods)
   * [add_task](#add_task)
+
+# Subclasses
+## thread_task_executor 
+[[thread_task_executor]] is a task_executor that processes its task queue in its own thread.
+
+## threadless_task_executor
+[[threadless_task_executor]] is a task_executor with a public method that processes its task queue.
 
 # Methods
 ## add_task
