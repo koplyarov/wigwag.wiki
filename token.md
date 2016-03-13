@@ -1,5 +1,9 @@
 [[Back to reference|Reference]]
 
+A RAII class for managing generic resource ownership. Used for holding signal connections in wigwag library.  
+You can also use it in your code for managing various listeners (e.g. logger sinks) registration/unregistration.  
+[[Here|TutorialBasic#hello-world]] is the tutorial section. :)
+
 ```c++
 class token
 {
@@ -25,9 +29,6 @@ public:
 	void reset();
 };
 ```
-
-A RAII class for managing generic resource ownership. Used for holding signal connections in wigwag library.  
-You can also use it in your code for managing various listeners (e.g. logger sinks) registration/unregistration.
 
 # Table of contents
 * [Nested types](#nested-types)
