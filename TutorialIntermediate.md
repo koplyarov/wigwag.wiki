@@ -73,7 +73,7 @@ class StupidTimer
 
 public:
 	StupidTimer()
-		: _alive(true)
+		: _alive(true), _tickCount(0)
 	{
 		_thread = std::thread(&StupidTimer::ThreadFunc, this);
 	}
@@ -157,11 +157,11 @@ For a container state, this function would invoke the handler multiple times, as
 void OnContainerChangedPopulator(const std::function<void(ContainerOp, ElementType)>& handler) const
 {
 	for (const auto& e : _container)
-		handler(ContainerOp_ItemAdded, e);
+		handler(ContainerOp::ItemAdded, e);
 }
 ```
 
-So, here's the StupidTimer code with a populator:
+So, here's the _StupidTimer_ code with a populator:
 ```c++
 class StupidTimer
 {
@@ -225,7 +225,7 @@ tick 3
 If you want shorter code, you may use a labmda function as a populator:
 ```c++
 StupidTimer()
-	: _alive(true), OnTick([&](const std::function<void(int)>& h) { h(_tick); })
+	: _alive(true), OnTick([&](const std::function<void(int)>& h) { h(_tickCount); })
 {
 	_thread = std::thread(&StupidTimer::ThreadFunc, this);
 }
@@ -235,7 +235,7 @@ StupidTimer()
 Or a lambda function with an auto argument type if you use C++14:
 ```c++
 StupidTimer()
-	: _alive(true), OnTick([&](auto&& h) { h(_tick); })
+	: _alive(true), OnTick([&](auto&& h) { h(_tickCount); })
 {
 	_thread = std::thread(&StupidTimer::ThreadFunc, this);
 }
@@ -276,7 +276,7 @@ private:
 	}
 };
 ```
-Here, when a MediaScanner invokes the OnStateChanged signal from its own thread, the MediaScannerStateLabel::StateChangedHandler is executed in the uiThread task_executor.
+Here, when a _MediaScanner_ invokes the _OnStateChanged_ signal from its own thread, the _MediaScannerStateLabel::StateChangedHandler_ is executed in the _uiThread_ task_executor.
 
 [[task_executor]] is an abstract class. You may use [[thread_task_executor]] and [[threadless_task_executor]] subclasses from the wigwag library, or implement your own (e.g. a wrapper for a similar entity in you project).
 
@@ -313,7 +313,7 @@ public:
 		auto it = _set.find(obj);
 		if (it != _set.end())
 		{
-			OnChanged(CollectionOp::ItemAdded, *it);
+			OnChanged(CollectionOp::ItemRemoved, *it);
 			_set.erase(it);
 		}
 		OnChanged(CollectionOp::ItemAdded, obj);
