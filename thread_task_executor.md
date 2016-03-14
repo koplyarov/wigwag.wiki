@@ -2,6 +2,8 @@
 
 A [[task_executor]] that processes its task queue in its own thread
 
+Defined in [wigwag/thread_task_executor.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/thread_task_executor.hpp)
+
 ```c++
 template < typename ExceptionHandlingPolicy_ = exception_handling::default_ >
 class basic_thread_task_executor : public task_executor
