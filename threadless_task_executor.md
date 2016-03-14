@@ -2,6 +2,8 @@
 
 A [[task_executor]] with a public method that processes its task queue.
 
+Defined in [wigwag/threadless_task_executor.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/threadless_task_executor.hpp)
+
 ```c++
 template < typename ExceptionHandlingPolicy_ = exception_handling::default_, typename ThreadingPolicy_ = threading::default_ >
 class basic_threadless_task_executor : public task_executor
