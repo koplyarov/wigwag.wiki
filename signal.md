@@ -3,6 +3,8 @@
 The signal itself.  
 Most of the [[tutorial|Tutorial]] is dedicated to the signal class. I recommend reading at least [[basic|TutorialBasic]] and [[intermediate|TutorialIntermediate]] parts before writing any code.
 
+Defined in [wigwag/signal.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/signal.hpp)
+
 ```c++
 template <
 		typename Signature_,
