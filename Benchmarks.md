@@ -23,16 +23,24 @@
 * Connected 3000000 handlers to a single signal, measured resident set size.
 
 ## Ubuntu 15.10
-|                           | ui_signal | signal | sigc++ | boost | boost, tracking | qt5 |
-| ------------------------- | --------: | -----: | -----: | ----: | --------------: | --: |
-| memory per signal, bytes  |        58 |    218 |     18 |   410 |                 | 146 |
-| memory per handler, bytes |        90 |    106 |    290 |   306 |             338 | 226 |
+|                 | bytes per signal | bytes per handler |
+| --------------- | ---------------: | ----------------: |
+| ui_signal       |               58 |                90 |
+| signal          |              218 |               106 |
+| sigc++          |               18 |               290 |
+| boost           |              410 |               306 |
+| boost, tracking |              410 |               338 |
+| qt5             |              146 |               226 |
 
 ## Windows 10
-|                           | ui_signal | signal | boost | boost, tracking |
-| ------------------------- | --------: | -----: | ----: | --------------: |
-| memory per signal, bytes  |        37 |    222 |   340 |                 |
-| memory per handler, bytes |        70 |     86 |   243 |             267 |
+|                 | bytes per signal | bytes per handler |
+| --------------- | ---------------: | ----------------: |
+| ui_signal       |               37 |                70 |
+| signal          |              222 |                86 |
+| sigc++          |                  |                   |
+| boost           |              340 |               243 |
+| boost, tracking |              340 |               267 |
+| qt5             |                  |                   |
 
 # Performance
 **Benchmarking method:**
@@ -40,19 +48,47 @@
 * Connected 100000 handlers, invoked signal 300 times, measured connection/disconnection/invokation time.
 
 ## Ubuntu 15.10
-|                          | ui_signal | signal | boost | boost, tracking |
-| ------------------------ | --------: | -----: | ----: | --------------: |
-| creating signal, ns      |        49 |     97 |   306 |                 |
-| destroying signal, ns    |        35 |     96 |   235 |                 |
-| connecting, ns           |       123 |    262 |   883 |            1064 |
-| disconnecting, ns        |       100 |    165 |   163 |              49 |
-| invoking, ns per handler |         6 |     33 |    39 |              70 |
+### Signals
+|                 | creating signal, ns | destroying signal, ns |
+| --------------- | ------------------: | --------------------: |
+| ui_signal       |                  49 |                    35 |
+| signal          |                  97 |                    96 |
+| sigc++          |                     |                       |
+| boost           |                 306 |                   235 |
+| qt5             |                     |                       |
+
+### Signal handlers
+|                 | connecting, ns | disconnecting, ns | invoking, ns per slot|
+| --------------- | -------------: | ----------------: | -------------------: | 
+| ui_signal       |            123 |               100 |                    6 |
+| signal          |            262 |               165 |                   33 |
+| sigc++          |                |                   |                      |
+| boost           |            883 |               163 |                   39 |
+| boost, tracking |           1064 |                49 |                   70 |
+| qt5             |                |                   |                      |
 
 ## Windows 10
+### Signals
+|                 | creating signal, ns | destroying signal, ns |
+| --------------- | ------------------: | --------------------: |
+| ui_signal       |                  63 |                    47 |
+| signal          |                 184 |                   172 |
+| sigc++          |                     |                       |
+| boost           |                 995 |                   632 |
+| qt5             |                     |                       |
+
 |                          | ui_signal | signal | boost | boost, tracking |
 | ------------------------ | --------: | -----: | ----: | --------------: |
-| creating signal, ns      |        63 |    184 |   995 |                 |
-| destroying signal, ns    |        47 |    172 |   632 |                 |
 | connecting, ns           |       130 |    196 |   950 |            1193 |
 | disconnecting, ns        |        62 |     78 |   264 |             328 |
 | invoking, ns per handler |        11 |     43 |    87 |             222 |
+
+### Signal handlers
+|                 | connecting, ns | disconnecting, ns | invoking, ns per slot|
+| --------------- | -------------: | ----------------: | -------------------: | 
+| ui_signal       |            130 |                62 |                   11 |
+| signal          |            196 |                78 |                   43 |
+| sigc++          |                |                   |                      |
+| boost           |            950 |               264 |                   87 |
+| boost, tracking |           1193 |               328 |                  222 |
+| qt5             |                |                   |                      |
