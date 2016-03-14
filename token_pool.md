@@ -3,6 +3,8 @@
 A helper class for managing multiple [[tokens|token]].  
 [[Here|TutorialBasic#token_pool]] is the tutorial section.
 
+Defined in [wigwag/token_pool.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/token_pool.hpp)
+
 ```c++
 class token_pool
 {
