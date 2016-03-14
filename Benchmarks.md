@@ -77,12 +77,6 @@
 | boost           |                 995 |                   632 |
 | qt5             |                     |                       |
 
-|                          | ui_signal | signal | boost | boost, tracking |
-| ------------------------ | --------: | -----: | ----: | --------------: |
-| connecting, ns           |       130 |    196 |   950 |            1193 |
-| disconnecting, ns        |        62 |     78 |   264 |             328 |
-| invoking, ns per handler |        11 |     43 |    87 |             222 |
-
 ### Signal handlers
 |                 | connecting, ns | disconnecting, ns | invoking, ns per slot|
 | --------------- | -------------: | ----------------: | -------------------: | 
