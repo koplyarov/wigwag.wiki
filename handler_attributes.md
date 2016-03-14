@@ -3,6 +3,8 @@
 The attributes of a signal/listenable handler. See [[signal::connect|signal#connect]], [[listenable::connect|listenable#connect]].  
 [[Here|TutorialIntermediate#signal-and-handler-attributes]] is the tutorial section.
 
+Defined in [wigwag/handler_attributes.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/handler_attributes.hpp)
+
 ```c++
 enum class handler_attributes : uint8_t
 {
