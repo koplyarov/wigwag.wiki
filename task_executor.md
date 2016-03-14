@@ -3,6 +3,8 @@
 An abstract base class that represents a task queue.  
 [[Here|TutorialIntermediate#async-handlers-and-task_executors]] is the tutorial section.
 
+Defined in [wigwag/task_executor.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/task_executor.hpp)
+
 ```c++
 struct task_executor
 {
