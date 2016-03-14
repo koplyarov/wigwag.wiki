@@ -3,6 +3,8 @@
 An alternative notification mechanism. The important difference between [[signal]] and listenable is that listenable does not support the asynchronous handlers. As for the rest, which one to use depends on your personal preferences.  
 [[Here|TutorialIntermediate#listenable-and-listeners]] is the tutorial section.
 
+Defined in [wigwag/listenable.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/listenable.hpp)
+
 ```c++
 template <
 		typename ListenerType_,
