@@ -3,6 +3,8 @@
 A class that hides the signal implementation details. Very useful for public interfaces.  
 [[Here|TutorialAdvanced#signal-connectors]] is the tutorial section.
 
+Defined in [wigwag/signal_connector.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/signal_connector.hpp)
+
 ```c++
 template < typename Signature_ >
 class signal_connector
