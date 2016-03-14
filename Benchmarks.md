@@ -5,7 +5,7 @@
 * [Environment](#environment)
 * [Memory consumption](#memory-consumption)
 * [Signals performance](#signals-performance)
-* [Signal handlers performance](#signals-handlers-performance)
+* [Signal handlers performance](#signal-handlers-performance)
 
 # Implementations to compare
 * ***ui_signal*** - the most lightweight wigwag::signal version. No threading, no populators, no handler life control. Great for UI components.
@@ -102,21 +102,31 @@
 
 ## Windows 10
 ### Invoking handlers
-|                 |    1 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
-| --------------- | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
-| ui_signal       |      |      |      |      |       |        |         |
-| signal          |      |      |      |      |       |        |         |
-| sigc++          |      |      |      |      |       |        |         |
-| boost           |      |      |      |      |       |        |         |
-| boost, tracking |      |      |      |      |       |        |         |
-| qt5             |      |      |      |      |       |        |         |
+|                 |    1 |    3 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
+| --------------- | ---: | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
+| ui_signal       |      |      |      |      |      |       |        |         |
+| signal          |      |      |      |      |      |       |        |         |
+| sigc++          |      |      |      |      |      |       |        |         |
+| boost           |      |      |      |      |      |       |        |         |
+| boost, tracking |      |      |      |      |      |       |        |         |
+| qt5             |      |      |      |      |      |       |        |         |
+
+### Connecting handlers
+|                 |    1 |    3 |   10 |  100 |  1000 |  10000 |
+| --------------- | ---: | ---: | ---: | ---: | ----: | -----: |
+| ui_signal       |      |      |      |      |       |        |
+| signal          |      |      |      |      |       |        |
+| sigc++          |      |      |      |      |       |        |
+| boost           |      |      |      |      |       |        |
+| boost, tracking |      |      |      |      |       |        |
+| qt5             |      |      |      |      |       |        |
 
 ### Disconnecting handlers
-|                 |    1 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
-| --------------- | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
-| ui_signal       |      |      |      |      |       |        |         |
-| signal          |      |      |      |      |       |        |         |
-| sigc++          |      |      |      |      |       |        |         |
-| boost           |      |      |      |      |       |        |         |
-| boost, tracking |      |      |      |      |       |        |         |
-| qt5             |      |      |      |      |       |        |         |
+|                 |    1 |    3 |   10 |  100 |  1000 |  10000 |
+| --------------- | ---: | ---: | ---: | ---: | ----: | -----: |
+| ui_signal       |      |      |      |      |       |        |
+| signal          |      |      |      |      |       |        |
+| sigc++          |      |      |      |      |       |        |
+| boost           |      |      |      |      |       |        |
+| boost, tracking |      |      |      |      |       |        |
+| qt5             |      |      |      |      |       |        |
