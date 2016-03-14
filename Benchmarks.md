@@ -4,7 +4,8 @@
 * [Implementations to compare](#implementations-to-compare)
 * [Environment](#environment)
 * [Memory consumption](#memory-consumption)
-* [Performance](#performance)
+* [Invokation performance](#invokation-performance)
+* [Other performance](#other-performance)
 
 # Implementations to compare
 * ***ui_signal*** - the most lightweight wigwag::signal version. No threading, no populators, no handler life control. Great for UI components.
@@ -42,7 +43,24 @@
 | boost, tracking |              340 |               267 |
 | qt5             |                  |                   |
 
-# Performance
+# Invokation performance
+**Benchmarking method:**
+* Created 3000000 signals, measured constructor/destructor time.
+* Connected 100000 handlers, invoked signal 300 times, measured connection/disconnection/invokation time.
+
+## Ubuntu 15.10
+|                 | 1 | 10 | 100 | 1000 | 10000 | 100000 | 1000000 |
+| --------------- | -------------: | ----------------: | -------------------: | --: | --: | --: | --: |
+| ui_signal       |            123 |               100 |                    6 | | | | |
+| signal          |            262 |               165 |                   33 | | | | |
+| sigc++          |                |                   |                      | | | | |
+| boost           |            883 |               163 |                   39 | | | | |
+| boost, tracking |           1064 |                49 |                   70 | | | | |
+| qt5             |                |                   |                      | | | | |
+
+## Windows 10
+
+# Other performance
 **Benchmarking method:**
 * Created 3000000 signals, measured constructor/destructor time.
 * Connected 100000 handlers, invoked signal 300 times, measured connection/disconnection/invokation time.
