@@ -45,20 +45,49 @@
 
 # Invokation performance
 **Benchmarking method:**
-* Created 3000000 signals, measured constructor/destructor time.
-* Connected 100000 handlers, invoked signal 300 times, measured connection/disconnection/invokation time.
+* Connected different amount of handlers, invoked signal multiple times, measured invokation time.
 
 ## Ubuntu 15.10
-|                 | 1 | 10 | 100 | 1000 | 10000 | 100000 | 1000000 |
-| --------------- | -------------: | ----------------: | -------------------: | --: | --: | --: | --: |
-| ui_signal       |            123 |               100 |                    6 | | | | |
-| signal          |            262 |               165 |                   33 | | | | |
-| sigc++          |                |                   |                      | | | | |
-| boost           |            883 |               163 |                   39 | | | | |
-| boost, tracking |           1064 |                49 |                   70 | | | | |
-| qt5             |                |                   |                      | | | | |
+### Invoking handlers
+|                 |    1 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
+| --------------- | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
+| ui_signal       |      |      |      |      |       |        |         |
+| signal          |      |      |      |      |       |        |         |
+| sigc++          |      |      |      |      |       |        |         |
+| boost           |      |      |      |      |       |        |         |
+| boost, tracking |      |      |      |      |       |        |         |
+| qt5             |      |      |      |      |       |        |         |
+
+### Disconnecting handlers
+|                 |    1 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
+| --------------- | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
+| ui_signal       |      |      |      |      |       |        |         |
+| signal          |      |      |      |      |       |        |         |
+| sigc++          |      |      |      |      |       |        |         |
+| boost           |      |      |      |      |       |        |         |
+| boost, tracking |      |      |      |      |       |        |         |
+| qt5             |      |      |      |      |       |        |         |
 
 ## Windows 10
+### Invoking handlers
+|                 |    1 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
+| --------------- | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
+| ui_signal       |      |      |      |      |       |        |         |
+| signal          |      |      |      |      |       |        |         |
+| sigc++          |      |      |      |      |       |        |         |
+| boost           |      |      |      |      |       |        |         |
+| boost, tracking |      |      |      |      |       |        |         |
+| qt5             |      |      |      |      |       |        |         |
+
+### Disconnecting handlers
+|                 |    1 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
+| --------------- | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
+| ui_signal       |      |      |      |      |       |        |         |
+| signal          |      |      |      |      |       |        |         |
+| sigc++          |      |      |      |      |       |        |         |
+| boost           |      |      |      |      |       |        |         |
+| boost, tracking |      |      |      |      |       |        |         |
+| qt5             |      |      |      |      |       |        |         |
 
 # Other performance
 **Benchmarking method:**
