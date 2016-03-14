@@ -3,6 +3,8 @@
 A class that controls marking callbacks as "dead", and waiting for their completion if they are being invoked at the moment of life_token destruction. Used for proper disconnecting from signals in wigwag library.  
 You can also use it in your code for any callback-like entities (e.g. listeners or setTimer/setTimeout callbacks).
 
+Defined in [wigwag/life_token.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/life_token.hpp)
+
 ```c++
 class life_token
 {
