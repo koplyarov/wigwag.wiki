@@ -9,7 +9,9 @@
 # Implementations to compare
 * ***ui_signal*** - the most lightweight wigwag::signal version. No threading, no populators, no handler life control. Great for UI components.
 * ***signal*** - a default wigwag signal configuration. Suits most developers.
+* ***sigc++*** - sigc++ signals. Quite fast, but cannot be used from different threads.
 * ***boost*** - signals from boost::signals2 library. Both [[tracking|Rationale#common-solution-1]] and non-tracking slot versions are used in handler comparison.
+* ***qt5*** - Qt5 signals. The creation/destruction time of a signal is actually that one for an empty QObject with a single signal.
 
 # Environment
 **Operating systems:** Ubuntu 15.10, Windows 10  
@@ -21,10 +23,10 @@
 * Connected 3000000 handlers to a single signal, measured resident set size.
 
 ## Ubuntu 15.10
-|                           | ui_signal | signal | boost | boost, tracking |
-| ------------------------- | --------: | -----: | ----: | --------------: |
-| memory per signal, bytes  |        57 |    217 |   409 |                 |
-| memory per handler, bytes |        89 |    105 |   305 |             337 |
+|                           | ui_signal | signal | sigc++ | boost | boost, tracking | qt5 |
+| ------------------------- | --------: | -----: | -----: | ----: | --------------: | --: |
+| memory per signal, bytes  |        58 |    218 |     18 |   410 |                 | 146 |
+| memory per handler, bytes |        90 |    106 |    290 |   306 |             338 | 226 |
 
 ## Windows 10
 |                           | ui_signal | signal | boost | boost, tracking |
