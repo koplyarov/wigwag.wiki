@@ -5,4 +5,4 @@ Wigwag is a C++ signals library
 * [[How to install|Installation]]
 * [[Tutorial|Tutorial]]
 * [[Reference|Reference]]
-* [[Benchmarks|Performance and memory consumption compared to other libraries]]
+* [[Performance and memory consumption compared to other libraries|Benchmarks]]
