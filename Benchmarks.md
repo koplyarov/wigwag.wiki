@@ -70,7 +70,7 @@
 * Connected different amount of handlers, invoked signal multiple times, measured connection/disconnection/invokation time.
 
 ## Ubuntu 15.10
-### Invoking handlers
+### Invoking handlers, ns per handler
 |                 |    1 |    3 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
 | --------------- | ---: | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
 | ui_signal       |    5 |      |    4 |    3 |    4 |     5 |      6 |       8 |
@@ -80,7 +80,7 @@
 | boost, tracking |  142 |      |   76 |   72 |   72 |    72 |     73 |      81 |
 | qt5             |   62 |   45 |   33 |   30 |   30 |    28 |     30 |      32 |
 
-### Connecting handlers
+### Connecting handlers, ns per handler
 |                 |    1 |    3 |   10 |  100 |  1000 |  10000 |
 | --------------- | ---: | ---: | ---: | ---: | ----: | -----: |
 | ui_signal       |   78 |  122 |  112 |  132 |   136 |    139 |
@@ -90,7 +90,7 @@
 | boost, tracking |  520 |  513 |  509 |  566 |   570 |    522 |
 | qt5             |  821 | 1219 | 1136 | 1061 |  2157 |   2529 |
 
-### Disconnecting handlers
+### Disconnecting handlers, ns per handler
 |                 |    1 |    3 |   10 |  100 |  1000 |  10000 |
 | --------------- | ---: | ---: | ---: | ---: | ----: | -----: |
 | ui_signal       |   28 |   26 |   26 |   26 |    25 |     25 |
@@ -101,7 +101,7 @@
 | qt5             |  943 |  954 |  955 | 1101 | 10445 |  50364 |
 
 ## Windows 10
-### Invoking handlers
+### Invoking handlers, ns per handler
 |                 |    1 |    3 |   10 |  100 | 1000 | 10000 | 100000 | 1000000 |
 | --------------- | ---: | ---: | ---: | ---: | ---: | ----: | -----: | ------: |
 | ui_signal       |    4 |      |    2 |    2 |    3 |     4 |     12 |      14 |
@@ -111,7 +111,7 @@
 | boost, tracking |  305 |      |  194 |  181 |  189 |   190 |    224 |     272 |
 | qt5             |   67 |   39 |   30 |   28 |   27 |    28 |     42 |      42 |
 
-### Connecting handlers
+### Connecting handlers, ns per handler
 |                 |    1 |    3 |   10 |  100 |  1000 |  10000 |
 | --------------- | ---: | ---: | ---: | ---: | ----: | -----: |
 | ui_signal       |  129 |  125 |  142 |  126 |   123 |    123 |
@@ -121,7 +121,7 @@
 | boost, tracking | 1306 | 1209 | 1138 | 1224 |  1229 |   2092 |
 | qt5             | 1300 | 1023 |  932 |  926 |   896 |    880 |
 
-### Disconnecting handlers
+### Disconnecting handlers, ns per handler
 |                 |    1 |    3 |   10 |  100 |  1000 |  10000 |
 | --------------- | ---: | ---: | ---: | ---: | ----: | -----: |
 | ui_signal       |   68 |   64 |   62 |   60 |    60 |     60 |
