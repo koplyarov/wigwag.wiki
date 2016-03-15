@@ -85,7 +85,7 @@ public:
 This code actually works, but has some issues:
 * If you want to use a nonrecursive mutex, you cannot lock it inside the *GetStorages* method anymore, so you actually lose the thread-safety of the *StorageManager*
 * You cannot eliminate the copying of the storages collection in the *GetStorages* method without losing the thread-safety of the *StorageManager*
-* You a forced to expose the *std::vector* (or any other container) in the *StorageManager* public interface, although it's just some implementation details
+* You are forced to expose the *std::vector* (or any other container) in the *StorageManager* public interface, although it's just some implementation details
 * The code that connects to a signal is large, and looks very copy-pasted for any signal with an associated state
 
 ## Nonblocking disconnect method
@@ -116,7 +116,7 @@ private:
 };
 ```
 The naive implementation doesn't work because the *disconnect* method only guarantees that if the signal is invoked after disconnecting, it will not invoke the disconnected handler.  
-But if the handler is being executed from another thread, the disconnect method does not wait for its completion, so you destroy the *MediaScanner* object while still accessing it from the handler. This, of course, leads to a crash.
+But if the handler is being executed in another thread, the disconnect method does not wait for its completion, so you destroy the *MediaScanner* object while still accessing it from the handler. This, of course, leads to a crash.
 
 ### Common solution
 Boost suggests using the *slot_type::track_foreign* method (*slot_type::track* if you use *boost::weak_ptr*). You should pass a *weak_ptr* to some object as a parameter, and the signal handler will be disconnected after the *weak_ptr* expires.
