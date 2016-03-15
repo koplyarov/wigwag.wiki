@@ -21,6 +21,8 @@ Most signal implementations (e.g. boost::signals2 and Qt) have the following des
 * A nonblocking disconnect method
 * No safe way to disconnect an asynchronous handler
 
+Now, let's consider these problems in detail.
+
 ## No way to obtain an associated state
 There is no natural way to connect to a signal and obtain the object’s state without a race condition
 
