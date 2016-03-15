@@ -2,6 +2,7 @@
 
 # Table of contents
 * [The slides](#the-slides)
+* [Disclaimer](#disclaimer)
 * [Common signals problems](#common-signals-problems)
   * [No way to obtain an associated state](#no-way-to-obtain-an-associated-state)
   * [Nonblocking disconnect method](#nonblocking-disconnect-method)
@@ -14,6 +15,11 @@
 
 # The slides
 [Here](https://docs.google.com/presentation/d/1onjdLqQImiW_dqwZOVU2qkKlVLXy97M8ku09ncP7pWM/edit?usp=sharing) you can find some slides if you prefer that way of reading. They don't cover the topic as good as this page, but express the main ideas quite well.
+
+# Disclaimer
+* The code at this page focuses the specific issues, thus has a poor design
+* The classes here do not contain anything that is not related to the signals
+* I widely use a type alias _TypePtr_, which is actually an <i>std::shared_ptr&lt;Type&gt;</i>
 
 # Common signals problems
 Most signal implementations (e.g. boost::signals2 and Qt) have the following design problems:
@@ -121,6 +127,15 @@ The naive implementation doesn't work because the *disconnect* method only guara
 But if the handler is being executed in another thread, the disconnect method does not wait for its completion, so you destroy the *MediaScanner* object while still accessing it from the handler. This, of course, leads to a crash.
 
 ### Common solution
+**Qt:**  
+In Qt you have the *disconnect*/*deleteLater* methods that you should invoke in the owning object:
+```c++
+mediaScanner->disconnect();
+mediaScanner->deleteLater();
+```
+The _mediaScanner_ object will be deleted from the object's thread stritly after all its handlers finished working. This is an acceptable way, but, I believe, is an encapsulation violation. Also, this code relies heavily on the Qt object-thread model, and you cannot use it with your own threads.
+
+**boost:**  
 Boost suggests using the *slot_type::track_foreign* method (*slot_type::track* if you use *boost::weak_ptr*). You should pass a *weak_ptr* to some object as a parameter, and the signal handler will be disconnected after the *weak_ptr* expires.
 
 Now you need a *weak_ptr* to a connected object. The most reasonable way to achieve that is to implement a factory method that creates a *MediaScanner* object, properly connects it to a signal, and returns a *shared_ptr* to it.
@@ -206,18 +221,19 @@ The *MediaHandler* method is invoked from the *MediaScanner* thread, and posts t
 Unfortunately, when you disconnect a signal handler and destroy the *MediaUiModel* object, there might be some pending messages in the UI thread, that will later access the destroyed *MediaUiModel*.
 
 ### Common solution
-In Qt you have the *disconnect*/*deleteLater* methods that you should invoke in the owning object:
+**Qt:**  
+In Qt you still use the *disconnect*/*deleteLater* pair:
 ```c++
 model->disconnect();
 model->deleteLater();
 ```
 
-This is acceptable, but, I believe, is an encapsulation violation.
-
+**boost:**  
 In boost::signals2 things get much worse. I don't really want to duplicate that much code, so you can read a working solution [here](#boost-async-handler).
 
-
 # Wigwag approach
+The wigwag library is designed with respect to these problems. The resulting code is much clearer, and the signals have quite good [[performance and memory footprint|Benchmarks]] due to a simpler design.
+
 ## Populators
 A populator is a function that is passed to a signal constructor, and is invoked when a new handler is connected to a signal. The handler is passed as a parameter, and signal owner may implement any state populating algorithm.
 ```c++
