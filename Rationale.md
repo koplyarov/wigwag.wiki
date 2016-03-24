@@ -221,13 +221,15 @@ Unfortunately, when you disconnect a signal handler and destroy the *MediaUiMode
 
 ### Common solution
 **Qt:**  
-In Qt you still use the *deleteLater* method:
+In Qt you use same the *deleteLater* method:
 ```c++
 model->deleteLater();
 ```
 
 **boost:**  
-In boost::signals2 things get much worse. I don't really want to duplicate that much code, so you can read a working solution [here](#boost-async-handler).
+If you are lucky, and your UI framework has some *deleteLater* analogue, you just make a public method that disconnect the model, and then calls *deleteLater*. Everything works the same way as in Qt, except you still have to fix the previous problem. You will probably use a *shared_ptr* to *impl* class, that you will connect to the signals with a tracking slot, but that's not really a rocket science.
+
+If you are not that lucky, and your UI framework requires deleting model at a certain moment of time, things get much worse. I don't really want to duplicate that much code, so you can read a working solution [here](#boost-async-handler).
 
 # Wigwag approach
 The wigwag library is designed with respect to these problems. The resulting code is much clearer, and the signals have quite good [[performance and memory footprint|Benchmarks]] due to a simpler design.
