@@ -128,12 +128,11 @@ But if the handler is being executed in another thread, the disconnect method do
 
 ### Common solution
 **Qt:**  
-In Qt you have the *disconnect*/*deleteLater* methods that you should invoke in the owning object:
+In Qt every object belongs to a certain thread, and its slots (handlers) are invoked in that thread only. If you want to safely disconnect from a signal when deleting and object, you should invoke the *deleteLater* method that guarantees that the real deletion will be performed in the object's thread and that no object's slots will be invoked after the deletion.
 ```c++
-mediaScanner->disconnect();
 mediaScanner->deleteLater();
 ```
-The _mediaScanner_ object will be deleted from the object's thread stritly after all its handlers finished working. This is an acceptable way, but, I believe, is an encapsulation violation. Also, this code relies heavily on the Qt object-thread model, and you cannot use it with your own threads.
+The _mediaScanner_ object will be deleted from the object's thread stritly after all its handlers finished working. This is good solution, which however relies heavily on the Qt object-thread model, so you cannot use it with your own threads (or _std::thread_).
 
 **boost:**  
 Boost suggests using the *slot_type::track_foreign* method (*slot_type::track* if you use *boost::weak_ptr*). You should pass a *weak_ptr* to some object as a parameter, and the signal handler will be disconnected after the *weak_ptr* expires.
@@ -222,9 +221,8 @@ Unfortunately, when you disconnect a signal handler and destroy the *MediaUiMode
 
 ### Common solution
 **Qt:**  
-In Qt you still use the *disconnect*/*deleteLater* pair:
+In Qt you still use the *deleteLater* method:
 ```c++
-model->disconnect();
 model->deleteLater();
 ```
 
