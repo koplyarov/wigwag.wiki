@@ -41,3 +41,11 @@
   - [[single_threaded|life_assurance#single_threaded]]
   - [[none|life_assurance#none]]
   - [[how to implement your own policy|life_assurance#how-to-implement-your-own-policy]]
+- [[creation]]
+  - [[ahead_of_time|creation#ahead_of_time]] (default)
+  - [[lazy|creation#lazy]]
+  - [[how to implement your own policy|creation#how-to-implement-your-own-policy]]
+- [[ref_counter]]
+  - [[atomic|ref_counter#atomic]] (default)
+  - [[single_threaded|ref_counter#single_threaded]]
+  - [[how to implement your own policy|ref_counter#how-to-implement-your-own-policy]]
