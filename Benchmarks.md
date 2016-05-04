@@ -41,7 +41,7 @@
 
 # Signals performance
 ## Ubuntu 15.10
-|                 | creating empty signal, ns | destroying empty signal, ns | destroying signal, ns |
+|                 | creating empty, ns | destroying empty, ns | destroying, ns |
 | --------------- | ------------------------: | --------------------: | --------------------------: |
 | ui_signal       | 1.2 | 2.7 | 19 |
 | signal          | 87 | 72 | 73 |
@@ -51,7 +51,7 @@
 | boost, tracking | 317 | 210 | 211 |
 
 ## Windows 10
-|                 | creating empty signal, ns | destroying empty signal, ns | destroying signal, ns |
+|                 | creating empty, ns | destroying empty, ns | destroying, ns |
 | --------------- | ------------------------: | --------------------: | --------------------------: |
 | ui_signal       | 2 | 1.7 | 45 |
 | signal          | 180 | 162 | 163 |
