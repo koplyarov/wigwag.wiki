@@ -40,6 +40,10 @@
 | boost, tracking | 338 | 338 | 265 |
 
 # Signals performance
+Here I was measuring the default constructor time, and also destructor time for both empty signals and signals with their lazy parts created.
+
+Unfortunately, it's very hard to measure the creation time of a lazy part, but you can estimate it by subtracting the per-handler time of connecting 10 handlers from the time of connecting 1 handler. You can find the numbers in the [Signal handlers performance](#connecting-handlers-ns-per-handler) section.
+
 ## Ubuntu 15.10
 |                 | creating empty, ns | destroying empty, ns | destroying, ns |
 | --------------- | ------------------------: | --------------------: | --------------------------: |
