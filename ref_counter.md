@@ -27,9 +27,9 @@ A ref_counter that uses int as a counter value. This is faster than [atomic](#at
 
 # How to implement your own policy
 ```c++
-struct my_ref_count
+struct my_ref_counter
 {
-	my_ref_count(int initVal);
+	my_ref_counter(int initVal);
 
 	int add_ref() const;
 	int release() const;
@@ -38,7 +38,7 @@ struct my_ref_count
 ## Required constructors
 ### int-parameterized constructor
 ```c++
-my_ref_count(int initVal);
+my_ref_counter(int initVal);
 ```
 
 **Arguments:**
