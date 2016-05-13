@@ -1,6 +1,6 @@
 [[Back to reference|Reference]]
 
-A policy that defines how the exceptions are handled.
+A policy that defines the reference counting mechanism.
 
 ```c++
 namespace ref_counter
