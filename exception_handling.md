@@ -34,10 +34,19 @@ Much safer than [none](#none), but cannot be integrated into you log system and 
 ```c++
 struct my_exception_handling
 {
+	using tag = wigwag::exception_handling::tag<wigwag::api_version<2, 0>>;
+
 	template < typename Func_, typename... Args_ >
 	void handle_exceptions(Func_&& func, Args_&&... args) const;
 };
 ```
+## Required nested types
+### tag
+```c++
+using tag = wigwag::exception_handling::tag<wigwag::api_version<2, 0>>;
+```
+The policy tag. Must be a type alias for *wigwag::exception_handling::tag&lt;wigwag::api_version&lt;2, 0&gt;&gt;*.
+
 ## Required methods
 ### handle_std_exceptions
 ```c++
