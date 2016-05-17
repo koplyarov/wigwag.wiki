@@ -16,7 +16,7 @@ Wigwag is a header-only library, so you just have to download it via git or as a
 # Requirements
 C++11-compatible-enough compiler should be ok.
 
-Here are the minimal compiler versions that have been tested building wigwag:
+Here are the minimal compiler versions that have been tested for being able to build wigwag:
 * GCC 4.8
 * Clang 3.5
 * Visual C++ 2013
