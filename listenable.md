@@ -50,6 +50,14 @@ The listener type. :)
 ## Policies_...
 The custom [[policies|Reference#template-policies]] list. You can read more in [[this|TutorialAdvanced#template-policies]] tutorial section.
 
+Supported policies:
+* [[exception_handling]]
+* [[threading]]
+* [[state_populating]]
+* [[life_assurance]]
+* [[creation]]
+* [[ref_counter]]
+
 # Nested types
 ## listener_type
 ```c++
