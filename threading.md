@@ -54,6 +54,8 @@ An empty policy. Best for single-threaded signals because it has no overhead.
 ```c++
 struct my_threading
 {
+	using tag = wigwag::threading::tag<wigwag::api_version<2, 0>>;
+
 	class lock_primitive
 	{
 	public:
@@ -68,6 +70,12 @@ struct my_threading
 };
 ```
 ## Required nested types
+### tag
+```c++
+using tag = wigwag::threading::tag<wigwag::api_version<2, 0>>;
+```
+The policy tag. Must be a type alias for *wigwag::threading::tag&lt;wigwag::api_version&lt;2, 0&gt;&gt;*.
+
 ### lock_primitive
 ```c++
 class lock_primitive;
