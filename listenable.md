@@ -6,19 +6,12 @@ An alternative notification mechanism. The important difference between [[signal
 Defined in [wigwag/listenable.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/listenable.hpp)
 
 ```c++
-template <
-		typename ListenerType_,
-		typename ExceptionHandlingPolicy_ = exception_handling::default_,
-		typename ThreadingPolicy_ = threading::default_,
-		typename StatePopulatingPolicy_ = state_populating::default_,
-		typename LifeAssurancePolicy_ = life_assurance::default_
-	>
+template < typename ListenerType_, typename... Policies_ >
 class listenable
 {
 public:
 	using listener_type = ListenerType_;
 
-public:
 	template < typename... Args_ >
 	listenable(Args_&&... args);
 
@@ -27,7 +20,7 @@ public:
 
 	auto lock_primitive() const -> decltype(_impl->get_lock_primitive().get_primitive());
 
-	token connect(const ListenerType_& listener, handler_attributes attributes = handler_attributes::none) const;
+	token connect(ListenerType_ listener, handler_attributes attributes = handler_attributes::none) const;
 
 	template < typename InvokeListenerFunc_ >
 	void invoke(const InvokeListenerFunc_& invoke_listener_func);
@@ -35,6 +28,11 @@ public:
 ```
 
 # Table of contents
+* [Template arguments](#template-arguments)
+  * [ListenerType_](#listenertype_)
+  * [Policies_...](#policies_)
+* [Nested types](#nested-types)
+  * [listener_type](#listener_type)
 * [Constructors](#constructors)
   * [variadic arguments constructor](#variadic-arguments-constructor)
   * [copy constructor](#copy-constructor)
@@ -44,6 +42,20 @@ public:
   * [invoke](#invoke)
 * [Operators](#operators)
   * [operator =](#assignment-operator)
+
+# Template arguments
+## ListenerType_
+The listener type. :)
+
+## Policies_...
+The custom [[policies|Reference#template-policies]] list. You can read more in [[this|TutorialAdvanced#template-policies]] tutorial section.
+
+# Nested types
+## listener_type
+```c++
+using listener_type = ListenerType_;
+```
+The listener type. The same type as the [ListenerType_](#listenertype_) template argument.
 
 # Constructors
 ## variadic arguments constructor
@@ -65,7 +77,7 @@ The copy constructor is prohibited
 # Methods
 ## connect
 ```c++
-token connect(const ListenerType_& listener, handler_attributes attributes = handler_attributes::none) const;
+token connect(ListenerType_ listener, handler_attributes attributes = handler_attributes::none) const;
 ```
 Connects a listener to a listenable.
 
