@@ -6,16 +6,16 @@ Most of the [[tutorial|Tutorial]] is dedicated to the signal class. I recommend 
 Defined in [wigwag/signal.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/signal.hpp)
 
 ```c++
-template <
-		typename Signature_,
-		typename ExceptionHandlingPolicy_ = exception_handling::default_,
-		typename ThreadingPolicy_ = threading::default_,
-		typename StatePopulatingPolicy_ = state_populating::default_,
-		typename LifeAssurancePolicy_ = life_assurance::default_
-	>
-class signal
+template < typename Signature_, typename... Policies_ >
+class signal;
+
+template < typename... ArgTypes_, typename... Policies_ >
+class signal<void(ArgTypes_...), Policies_...>
 {
 public:
+	using signature = void(ArgTypes_...);
+	using handler_type = std::function<signature>;
+
 	template < typename... Args_ >
 	signal(Args_&&... args);
 
@@ -27,21 +27,26 @@ public:
 
 	auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 
-	signal_connector<Signature_> connector() const;
+	signal_connector<signature> connector() const;
 
 	template < typename HandlerFunc_ >
-	token connect(const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+	token connect(HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 
 	template < typename HandlerFunc_ >
-	token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+	token connect(std::shared_ptr<task_executor> worker, HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 
-	template < typename... Args_ >
-	void operator() (Args_&&... args) const;
+	void operator() (ArgTypes_&&... args) const;
 };
 
 ```
 
 # Table of contents
+* [Template arguments](#template-arguments)
+  * [Signature_](#signature_)
+  * [Policies_...](#policies_)
+* [Nested types](#nested-types)
+  * [signature](#signature)
+  * [handler_type](#handler_type)
 * [Constructors](#constructors)
   * [variadic arguments constructor](#variadic-arguments-constructor)
   * [variadic arguments constructor with signal_attributes](#variadic-arguments-constructor-with-signal_attributes)
@@ -54,6 +59,25 @@ public:
   * [operator ()](#function-call-operator)
   * [operator =](#assignment-operator)
 
+# Template arguments
+## Signature_
+The signature of a signal.
+
+## Policies_...
+The custom [[policies|Reference#template-policies]] list. You can read more in [[this|TutorialAdvanced#template-policies]] tutorial section.
+
+# Nested types
+## signature
+```c++
+using signature = void(ArgTypes_...);
+```
+The signature of a signal. The same type as the [Signature_](#signature_) template argument.
+
+## handler_type
+```c++
+using handler_type = std::function<signature>;
+```
+The signal handler type. A type alias for std::function&lt;signature&gt;.
 # Constructors
 ## variadic arguments constructor
 ```c++
@@ -85,7 +109,7 @@ The copy constructor is prohibited
 # Methods
 ## connector
 ```c++
-signal_connector<Signature_> connector() const;
+signal_connector<signature> connector() const;
 ```
 Gets the [[signal_connector]] for this signal.
 
@@ -97,11 +121,11 @@ Gets the [[signal_connector]] for this signal.
 ```c++
 (1)
 template < typename HandlerFunc_ >
-token connect(const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+token connect(HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 
 (2)
 template < typename HandlerFunc_ >
-token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+token connect(std::shared_ptr<task_executor> worker, HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 ```
 
 _(1)_ connects a synchronous handler to a signal.  
@@ -126,8 +150,7 @@ auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primit
 <a name="function-call-operator"/>
 ## operator ()
 ```c++
-template < typename... Args_ >
-void operator() (Args_&&... args) const;
+void operator() (ArgTypes_&&... args) const;
 ```
 Invokes the signal.  
 Please note that in general case you should lock the signal's [lock primitive](#lock_primitive) in the code that calls this method. You can get more information [[here|TutorialIntermediate#guarding-an-external-state-with-a-signal-mutex]].
