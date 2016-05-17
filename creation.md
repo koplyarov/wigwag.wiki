@@ -30,6 +30,8 @@ Please note that if the signal is created using a constructor with some paramete
 ```c++
 struct my_creation
 {
+	using tag = wigwag::creation::tag<wigwag::api_version<2, 0>>;
+
 	template < typename OwningPtr_, typename DefaultType_ >
 	class storage
 	{
@@ -42,7 +44,13 @@ struct my_creation
 	};
 };
 ```
-## Nested types
+## Required nested types
+### tag
+```c++
+using tag = wigwag::creation::tag<wigwag::api_version<2, 0>>;
+```
+The policy tag. Must be a type alias for *wigwag::creation::tag&lt;wigwag::api_version&lt;2, 0&gt;&gt;*.
+
 ### storage
 ```c++
 template < typename OwningPtr_, typename DefaultType_ >
