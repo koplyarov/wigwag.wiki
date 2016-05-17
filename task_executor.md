@@ -9,7 +9,7 @@ Defined in [wigwag/task_executor.hpp](https://github.com/koplyarov/wigwag/blob/m
 struct task_executor
 {
 	virtual ~task_executor() { }
-	virtual void add_task(const std::function<void()>& task) = 0;
+	virtual void add_task(std::function<void()> task) = 0;
 };
 ```
 
@@ -30,7 +30,7 @@ struct task_executor
 # Methods
 ## add_task
 ```c++
-void add_task(const std::function<void()>& task);
+void add_task(std::function<void()> task);
 ```
 Puts a task into a queue.
 
