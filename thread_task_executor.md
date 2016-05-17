@@ -47,7 +47,7 @@ Forwards the arguments to the [[exception_handling]] policy constructor.
 # Methods
 ## add_task
 ```c++
-void add_task(const std::function<void()>& task);
+void add_task(std::function<void()> task);
 ```
 Puts a task into a queue.
 
