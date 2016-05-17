@@ -34,6 +34,8 @@ An empty policy. Best if you don't need state populating (e.g. in single-threade
 ```c++
 struct my_state_populating
 {
+	using tag = wigwag::state_populating::tag<wigwag::api_version<2, 0>>;
+
 	template < typename HandlerType_ >
 	struct handler_processor
 	{
@@ -45,6 +47,11 @@ struct my_state_populating
 };
 ```
 ## Required nested types
+### tag
+```c++
+using tag = wigwag::state_populating::tag<wigwag::api_version<2, 0>>;
+```
+The policy tag. Must be a type alias for *wigwag::state_populating::tag&lt;wigwag::api_version&lt;2, 0&gt;&gt;*.
 ### handler_processor
 ```c++
 template < typename HandlerType_ >
