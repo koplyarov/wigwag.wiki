@@ -36,6 +36,8 @@ A no-overhead policy, good for single-threaded signals.
 ```c++
 struct my_life_assurance
 {
+	using tag = wigwag::life_assurance::tag<wigwag::api_version<2, 0>>;
+
 	class shared_data
 	{ };
 
@@ -59,7 +61,13 @@ struct my_life_assurance
 	};
 };
 ```
-## Nested types
+## Required nested types
+### tag
+```c++
+using tag = wigwag::life_assurance::tag<wigwag::api_version<2, 0>>;
+```
+The policy tag. Must be a type alias for *wigwag::life_assurance::tag&lt;wigwag::api_version&lt;2, 0&gt;&gt;*.
+
 ### shared_data
 ```c++
 class shared_data
