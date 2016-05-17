@@ -29,12 +29,21 @@ A ref_counter that uses int as a counter value. This is faster than [atomic](#at
 ```c++
 struct my_ref_counter
 {
+	using tag = wigwag::ref_counter::tag<wigwag::api_version<2, 0>>;
+
 	my_ref_counter(int initVal);
 
 	int add_ref() const;
 	int release() const;
 };
 ```
+## Required nested types
+### tag
+```c++
+using tag = wigwag::ref_counter::tag<wigwag::api_version<2, 0>>;
+```
+The policy tag. Must be a type alias for *wigwag::ref_counter::tag&lt;wigwag::api_version&lt;2, 0&gt;&gt;*.
+
 ## Required constructors
 ### int-parameterized constructor
 ```c++
