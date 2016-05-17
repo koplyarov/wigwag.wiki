@@ -39,10 +39,11 @@ struct my_state_populating
 	template < typename HandlerType_ >
 	struct handler_processor
 	{
+		bool has_populate_state() const { /*...*/ }
 		void populate_state(const HandlerType_& handler) const { /*...*/ }
 
-		template < typename LockPrimitive_ >
-		void withdraw_state(LockPrimitive_& lp, const HandlerType_& handler) const { /*...*/ }
+		bool has_withdraw_state() const { /*...*/ }
+		void withdraw_state(const HandlerType_& handler) const { /*...*/ }
 	};
 };
 ```
@@ -52,6 +53,7 @@ struct my_state_populating
 using tag = wigwag::state_populating::tag<wigwag::api_version<2, 0>>;
 ```
 The policy tag. Must be a type alias for *wigwag::state_populating::tag&lt;wigwag::api_version&lt;2, 0&gt;&gt;*.
+
 ### handler_processor
 ```c++
 template < typename HandlerType_ >
@@ -63,6 +65,14 @@ A handler_processor object is stored inside a signal.
 * *HandlerType_* - the type of a handler (std::function<Signature_> for [[signal]], ListenerType_ for [[listenable]])
 
 ## Required methods in handler_processor nested class
+### has_populate_state
+```c++
+bool has_populate_state() const;
+```
+Used to determine whether the [populate_state](#populate_state) method should be invoked
+
+**Return value:** *false* if the populate_state method invokation may be omitted, *true* otherwise
+
 ### populate_state
 ```c++
 void populate_state(const HandlerType_& handler) const;
@@ -72,16 +82,19 @@ Invoked when a handler is being connected to a signal
 **Arguments:**
 * _handler_ - the handler
 
+### has_withdraw_state
+```c++
+bool has_withdraw_state() const;
+```
+Used to determine whether the [withdraw_state](#withdraw_state) method should be invoked
+
+**Return value:** *false* if the withdraw_state method invokation may be omitted, *true* otherwise
+
 ### withdraw_state
 ```c++
-template < typename LockPrimitive_ >
-void withdraw_state(LockPrimitive_& lp, const HandlerType_& handler) const;
+void withdraw_state(const HandlerType_& handler) const;
 ```
 Invoked when a handler is being disconnected from a signal
 
-**Template arguments**
-* *LockPrimitive_* - some [BasicLockable](http://en.cppreference.com/w/cpp/concept/BasicLockable) type
-
 **Arguments:**
-* _lp_ - the lock primitive which you must keep locked while withdrawing the state
 * _handler_ - the handler
