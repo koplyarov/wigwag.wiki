@@ -11,10 +11,10 @@ class signal_connector
 {
 public:
 	template < typename HandlerFunc_ >
-	token connect(const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+	token connect(HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 
 	template < typename HandlerFunc_ >
-	token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+	token connect(std::shared_ptr<task_executor> worker, HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 };
 ```
 
@@ -27,11 +27,11 @@ public:
 ```c++
 (1)
 template < typename HandlerFunc_ >
-token connect(const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+token connect(HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 
 (2)
 template < typename HandlerFunc_ >
-token connect(const std::shared_ptr<task_executor>& worker, const HandlerFunc_& handler, handler_attributes attributes = handler_attributes::none) const;
+token connect(std::shared_ptr<task_executor> worker, HandlerFunc_ handler, handler_attributes attributes = handler_attributes::none) const;
 ```
 
 _(1)_ connects a synchronous handler to a signal.  
