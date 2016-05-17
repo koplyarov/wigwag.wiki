@@ -6,7 +6,7 @@ The attributes of a signal/listenable handler. See [[signal::connect|signal#conn
 Defined in [wigwag/handler_attributes.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/handler_attributes.hpp)
 
 ```c++
-enum class handler_attributes : uint8_t
+enum class handler_attributes
 {
 	none = 0x0,
 	suppress_populator = 0x1
