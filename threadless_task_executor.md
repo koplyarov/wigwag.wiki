@@ -5,27 +5,37 @@ A [[task_executor]] with a public method that processes its task queue.
 Defined in [wigwag/threadless_task_executor.hpp](https://github.com/koplyarov/wigwag/blob/master/include/wigwag/threadless_task_executor.hpp)
 
 ```c++
-template < typename ExceptionHandlingPolicy_ = exception_handling::default_, typename ThreadingPolicy_ = threading::default_ >
+template < typename... Policies_ >
 class basic_threadless_task_executor : public task_executor
 {
 public:
 	template < typename... Args_ >
-	basic_threadless_task_executor(Args_&... args);
+	basic_threadless_task_executor(Args_&&... args);
 
 	void process_tasks();
 
-	void add_task(const std::function<void()>& task);
+	void add_task(std::function<void()> task);
 };
 
 using threadless_task_executor = basic_threadless_task_executor<>;
 ```
 
 # Table of contents
+* [Template arguments](#template-arguments)
+  * [Policies_...](#policies_)
 * [Constructors](#constructors)
   * [variadic arguments constructor](#variadic-arguments-constructor)
 * [Methods](#methods)
   * [process_task](#process_task)
   * [add_task](#add_task)
+
+# Template arguments
+## Policies_...
+The custom [[policies|Reference#template-policies]] list. You can read more in [[this|TutorialAdvanced#template-policies]] tutorial section.
+
+Supported policies:
+* [[exception_handling]]
+* [[threading]]
 
 # Constructors
 ## variadic arguments constructor
@@ -47,7 +57,7 @@ Synchronously executes all the tasks in the queue.
 
 ## add_task
 ```c++
-void add_task(const std::function<void()>& task);
+void add_task(std::function<void()> task);
 ```
 Puts a task into a queue.
 
