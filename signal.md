@@ -152,7 +152,7 @@ _(2)_ connects an asynchronous handler to a signal.
 ```c++
 auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 ```
-**Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's [[lock_primitive::get_primitive()|threading#get_primitive]] method.
+**Return value:** a reference to the lock primitive (*std::recursive_mutex* for the default signal version). The actual type is the same as that of [[threading|threading]] policy's [[lock_primitive::get_primitive()|threading#get_primitive]] method.
 
 # Operators
 <a name="function-call-operator"/>
