@@ -20,6 +20,8 @@ You may get detailed information about the policies and their implementations at
 * [[Threading|threading]]
 * [[State populating|state_populating]]
 * [[Life assurance|life_assurance]]
+* [[Creation|creation]]
+* [[Reference counter|ref_counter]]
 
 ## [[threadless_task_executor]] policies
 * [[Exception handling|exception_handling]]
@@ -45,11 +47,15 @@ Uncaught std::exception: test exception
 ```
 
 ## Developing your own policy implementation
-Sometimes you may want to make your own policy implementation. E.g. you would like to use your project logger for logging the exceptions.
+Sometimes you may want to make your own policy implementation. There is a [[section|exception_handling#how-to-implement-your-own-policy]] in each policy's reference that describes how to implement it.  
+
+Here's a custom implementation of [[exception_handling]] policy that uses a logger instead of *std::cerr*:
 
 ```c++
 struct log_exceptions
 {
+	using tag = wigwag::exception_handling::tag<wigwag::api_version<2, 0>>;
+
 	template < typename Func_, typename... Args_ >
 	void handle_exceptions(Func_&& func, Args_&&... args) const
 	{
@@ -83,7 +89,9 @@ namespace my_project
 			wigwag::exception_handling::print_to_stderr,
 			wigwag::threading::none,
 			wigwag::state_populating::none,
-			wigwag::life_assurance::none
+			wigwag::life_assurance::none,
+			wigwag::creation::lazy,
+			wigwag::ref_counter::single_threaded
 		>;
 }
 ```
@@ -150,8 +158,8 @@ public:
 		  OnMediaFound(_mutex, [&](const decltype(OnMediaFound)::handler_type& h) { for (auto&& m : _media) h(m); })
 	{ }
 
-	wigwag::signal<void(MediaScannerState), wigwag::exception_handling::default_, wigwag::threading::shared_mutex> OnStateChanged;
-	wigwag::signal<void(const MediaPtr&), wigwag::exception_handling::default_, wigwag::threading::shared_mutex> OnMediaFound;
+	wigwag::signal<void(MediaScannerState), wigwag::threading::shared_mutex> OnStateChanged;
+	wigwag::signal<void(const MediaPtr&), wigwag::threading::shared_mutex> OnMediaFound;
 
 	// ...
 };
@@ -160,7 +168,7 @@ public:
 Here you invoke the signal constructor with two arguments, and the signal forwards them to the ([[lock_primitive|threading#lock_primitive]], [[handler_processor|state_populating#handler_processor]]) pair because [[lock_primitive|threading#lock_primitive]] has a constructor that accepts the _std::shared_ptr<<std::mutex>>_ type, and [[handler_processor|state_populating#handler_processor]] has a constructor that accepts the <i>std::function&lt;void(const HandlerType_&amp;)&gt;</i> type.
 
 # Signal connectors
-Since a signal in your particular class may use totally different policies (e.g. share a mutex between several signals) and also have a non-default constructor, it's usually a bad idea to expose specific signal instantiations in abstract classes aka interfaces.
+Since a signal in your particular class may use some random policies (e.g. share a mutex between several signals) and also have a non-default constructor, it's usually a bad idea to expose specific signal instantiations in abstract classes aka interfaces.
 
 Interface should only have something that allows connecting a handler, not the implementation details. This entity is called [[signal_connector]].
 
@@ -274,12 +282,7 @@ The solution is also very similar to the populators: the user-defined function t
 using populator_and_withdrawer = wigwag::state_populating::populator_and_withdrawer; 
 
 template < typename Signature_ >
-using resource_signal = wigwag::signal<
-		Signature_,
-		wigwag::exception_handling::default_,
-		wigwag::threading::default_,
-		populator_and_withdrawer 
-	>;
+using resource_signal = wigwag::signal<Signature_, populator_and_withdrawer>;
 
 class ResourceRequestSession
 {
