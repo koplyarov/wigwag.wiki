@@ -101,7 +101,7 @@ Connects a listener to a listenable.
 ```c++
 auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primitive());
 ```
-**Return value:** a reference to the lock primitive. The actual type is the same as that of [[threading|threading]] policy's [[lock_primitive::get_primitive()|threading#get_primitive]] method.
+**Return value:** a reference to the lock primitive (*std::recursive_mutex* for the default listenable version). The actual type is the same as that of [[threading|threading]] policy's [[lock_primitive::get_primitive()|threading#get_primitive]] method.
 
 ## invoke
 ```c++
