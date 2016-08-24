@@ -26,7 +26,7 @@ using threadless_task_executor = basic_threadless_task_executor<>;
 * [Constructors](#constructors)
   * [variadic arguments constructor](#variadic-arguments-constructor)
 * [Methods](#methods)
-  * [process_task](#process_task)
+  * [process_tasks](#process_tasks)
   * [add_task](#add_task)
 
 # Template arguments
@@ -49,7 +49,7 @@ Forwards the arguments to the [[exception_handling]] policy constructor.
 * _args..._ - forwarded to the [[exception_handling]] policy constructor
 
 # Methods
-## process_task
+## process_tasks
 ```c++
 void process_tasks();
 ```
