@@ -47,6 +47,7 @@ Only asynchronous handlers are allowed if this flag is set. The [[signal::connec
 
 # Operators
 <a name="bitwise-or-operator"/>
+
 ## operator |
 ```c++
 handler_attributes operator | (handler_attributes l, handler_attributes r);
@@ -58,6 +59,7 @@ handler_attributes operator | (handler_attributes l, handler_attributes r);
 * _r_ - right operand
 
 <a name="bitwise-and-operator"/>
+
 ## operator &
 ```c++
 handler_attributes operator & (handler_attributes l, handler_attributes r);
