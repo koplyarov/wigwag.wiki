@@ -156,6 +156,7 @@ auto lock_primitive() const -> decltype(_storage.get_lock_primitive().get_primit
 
 # Operators
 <a name="function-call-operator"/>
+
 ## operator ()
 ```c++
 void operator() (ArgTypes_&&... args) const;
@@ -169,6 +170,7 @@ Please note that in general case you should lock the signal's [lock primitive](#
 * _args..._ - forwarded to the connected handlers
 
 <a name="assignment-operator"/>
+
 ## operator =
 ```c++
 signal& operator = (const signal&) = delete;
