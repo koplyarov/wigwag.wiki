@@ -118,6 +118,7 @@ Please note that in general case you should lock the listenable's [lock primitiv
 
 # Operators
 <a name="assignment-operator"/>
+
 ## operator =
 ```c++
 signal& operator = (const signal&) = delete;
