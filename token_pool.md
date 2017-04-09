@@ -63,6 +63,7 @@ Releases all [[tokens|token]], thus releasing the corresponding resources.
 
 # Operators
 <a name="assignment-by-sum-operator"/>
+
 ## operator +=
 ```c++
 token_pool& operator += (token&& t);
