@@ -63,6 +63,7 @@ Releases the associated resource (e.g. signal connection).
 
 # Operators
 <a name="assignment-operator"/>
+
 ## operator =
 ```c++
 (1)
