@@ -217,7 +217,7 @@ Unfortunately, when you disconnect a signal handler and destroy the *MediaUiMode
 
 ### Common solution
 **Qt:**  
-In Qt you use same the *deleteLater* method:
+In Qt you use the same *deleteLater* method:
 ```c++
 model->deleteLater();
 ```
