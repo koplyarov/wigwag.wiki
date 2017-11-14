@@ -454,6 +454,7 @@ private:
 ```
 
 <a name="boost-async-handler"/>
+
 **MediaUiModel.hpp**
 ```c++
 // You would probably move this helper to a separate header file, but the remaining code is still crazy
